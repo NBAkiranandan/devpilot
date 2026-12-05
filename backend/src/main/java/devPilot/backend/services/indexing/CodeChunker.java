@@ -14,23 +14,29 @@ import devPilot.backend.services.ai.RagSettings;
 
 @Component
 public class CodeChunker {
-       private final TokenTextSplitter splitter;
+
+    private final TokenTextSplitter splitter;
     private final CodeFileFilter fileFilter;
 
-  
     public CodeChunker(
             @Value("${app.indexing.chunk-size:800}") int chunkSize,
             CodeFileFilter fileFilter) {
-        // Spring AI splits by tokens; ~4 characters per token is a reasonable default for code.
+
         int chunkTokens = Math.max(50, chunkSize / 4);
 
         this.splitter = TokenTextSplitter.builder()
                 .withChunkSize(chunkTokens)
                 .build();
+
         this.fileFilter = fileFilter;
     }
 
-      public List<Document> chunkFile(String repoId, String filePath, String content) {
+    public List<Document> chunkFile(
+            String repoId,
+            String filePath,
+            String fileSha,
+            String content) {
+
         if (content == null || content.isBlank()) {
             return List.of();
         }
@@ -38,33 +44,55 @@ public class CodeChunker {
         String language = fileFilter.detectLanguage(filePath);
         String header = "// File: " + filePath + "\n";
 
-        Document source = new Document(header + content, baseMetadata(repoId, filePath, language));
+        Document source = new Document(
+                header + content,
+                baseMetadata(repoId, filePath, fileSha, language));
+
         List<Document> split = splitter.apply(List.of(source));
 
         return IntStream.range(0, split.size())
-                .mapToObj(i -> withChunkIndex(split.get(i), repoId, filePath, language, i))
+                .mapToObj(i -> withChunkIndex(
+                        split.get(i),
+                        repoId,
+                        filePath,
+                        fileSha,
+                        language,
+                        i))
                 .toList();
     }
 
-      private static Map<String, Object> baseMetadata(String repoId, String filePath, String language) {
+    private static Map<String, Object> baseMetadata(
+            String repoId,
+            String filePath,
+            String fileSha,
+            String language) {
+
         Map<String, Object> metadata = new HashMap<>();
+
         metadata.put(RagSettings.METADATA_REPO_ID, repoId);
         metadata.put("filePath", filePath);
+        metadata.put("fileSha", fileSha);
         metadata.put("language", language);
+
         return metadata;
     }
 
-     private static Document withChunkIndex(
+    private static Document withChunkIndex(
             Document chunk,
             String repoId,
             String filePath,
+            String fileSha,
             String language,
             int chunkIndex) {
+
         Map<String, Object> metadata = new HashMap<>(chunk.getMetadata());
+
         metadata.put(RagSettings.METADATA_REPO_ID, repoId);
         metadata.put("filePath", filePath);
+        metadata.put("fileSha", fileSha);
         metadata.put("language", language);
         metadata.put("chunkIndex", chunkIndex);
-         return new Document(chunk.getText(), metadata);
-            }
+
+        return new Document(chunk.getText(), metadata);
+    }
 }
