@@ -32,17 +32,5 @@ build/
 ### VS Code ###
 .vscode/
 
-backend/src/main/resources/application.properties
-
-
-# Environment variables and secrets
-.env
-.env.*
-!.env.example
-
-# Logs
-*.log
-
-# OS files
-.DS_Store
-Thumbs.db
+.idea/
+**/.idea/
