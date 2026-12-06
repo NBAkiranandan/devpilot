@@ -90,9 +90,10 @@
         </dependency>
 
         <!-- Spring AI Google Gemini Embeddings -->
+        <!-- Spring AI OpenAI-compatible Embeddings -->
         <dependency>
             <groupId>org.springframework.ai</groupId>
-            <artifactId>spring-ai-starter-model-google-genai-embedding</artifactId>
+            <artifactId>spring-ai-starter-model-openai</artifactId>
         </dependency>
 
         <!-- Spring AI PGVector -->
