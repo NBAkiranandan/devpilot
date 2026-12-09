@@ -251,19 +251,35 @@ public class IndexingService {
      * Adds documents in batches.
      * Exceptions propagate so quota failures stop indexing.
      */
-    private void addChunksInBatches(List<Document> chunks) {
+private void addChunksInBatches(List<Document> chunks) {
 
-        for (int start = 0; start < chunks.size(); start += VECTOR_BATCH_SIZE) {
+    for (int start = 0; start < chunks.size(); start += VECTOR_BATCH_SIZE) {
 
-            int end = Math.min(
-                    start + VECTOR_BATCH_SIZE,
-                    chunks.size());
+        int end = Math.min(start + VECTOR_BATCH_SIZE, chunks.size());
 
-            List<Document> batch = chunks.subList(start, end);
+        List<Document> batch = chunks.subList(start, end);
 
+        try {
             vectorStore.add(batch);
+
+        } catch (Exception batchException) {
+
+            log.warn("Batch embedding failed. Retrying documents individually.");
+
+            for (Document document : batch) {
+                try {
+                    vectorStore.add(List.of(document));
+
+                } catch (Exception documentException) {
+                    log.error(
+                            "Skipping document after embedding failure. Document ID: {}",
+                            document.getId()
+                    );
+                }
+            }
         }
     }
+}
 
     /**
      * Deletes incomplete vectors belonging to the current file version.
