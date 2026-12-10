@@ -22,9 +22,9 @@ public class AuthController {
     private final CurrentUser currentUser;
 
     @GetMapping("/login-url")
-    public Map<String, String> loginUrl() {
-        return Map.of("url", "/oauth2/authorization/github");
-    }
+public Map<String, String> loginUrl() {
+    return Map.of("url", "/oauth2/authorization/github");
+}
 
 
     @GetMapping("/me")
