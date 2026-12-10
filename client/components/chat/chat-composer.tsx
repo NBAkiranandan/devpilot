@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { SendHorizontal, Square } from "lucide-react";
+import { SendHorizontal, Square, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Kbd } from "@/components/ui/kbd";
-import { Spinner } from "@/components/ui/spinner";
 
 export function ChatComposer({
   disabled,
@@ -28,22 +27,24 @@ export function ChatComposer({
     await onSend(content);
   }
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      void submit();
+    }
+  };
+
   return (
-    <div className="border-t bg-background/80 p-4 backdrop-blur">
+    <div className="border-t bg-background/80 p-4 backdrop-blur-sm">
       <div className="mx-auto max-w-3xl space-y-2">
-        <div className="flex items-end gap-2 rounded-2xl border bg-card p-2 shadow-xs">
+        <div className="flex items-end gap-2 rounded-2xl border bg-card p-2 shadow-sm shadow-foreground/5 transition-all duration-150 focus-within:shadow-md">
           <Textarea
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="Ask about architecture, files, flows…"
+            placeholder="Ask about architecture, files, flows..."
             disabled={disabled}
-            className="min-h-12 flex-1 border-0 bg-transparent px-3 py-2 shadow-none focus-visible:ring-0"
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                void submit();
-              }
-            }}
+            className="min-h-12 flex-1 border-0 bg-transparent px-3 py-2 shadow-none focus-visible:ring-0 resize-none"
+            onKeyDown={handleKeyDown}
           />
           {streaming ? (
             <Button
@@ -51,8 +52,9 @@ export function ChatComposer({
               variant="secondary"
               onClick={onStop}
               aria-label="Stop generating"
+              className="shrink-0"
             >
-              <Square className="size-4" />
+              <Square className="size-5" />
             </Button>
           ) : (
             <Button
@@ -60,15 +62,18 @@ export function ChatComposer({
               disabled={disabled || !value.trim()}
               onClick={() => void submit()}
               aria-label="Send message"
+              className="shrink-0"
             >
-              {disabled ? <Spinner /> : <SendHorizontal />}
+              {disabled ? <Loader2 className="size-5 animate-spin" /> : <SendHorizontal className="size-5" />}
             </Button>
           )}
         </div>
-        <p className="px-1 text-xs text-muted-foreground">
-          Press <Kbd>Enter</Kbd> to send · <Kbd>Shift</Kbd> + <Kbd>Enter</Kbd>{" "}
-          for a new line
-        </p>
+        <div className="flex justify-center">
+          <p className="px-1 text-xs text-muted-foreground">
+            Press <Kbd>Enter</Kbd> to send · <Kbd>Shift</Kbd> + <Kbd>Enter</Kbd>{" "}
+            for a new line
+          </p>
+        </div>
       </div>
     </div>
   );

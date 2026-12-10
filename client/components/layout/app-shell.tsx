@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Settings } from "lucide-react";
+import { LogOut, Settings, ChevronLeft } from "lucide-react";
 
 import { DevPilotIcon } from "@/components/icons/devpilot-icon";
 
 import { ModeToggle } from "@/components/ui/mode-toggle";
 import { useCurrentUser, useLogout } from "@/hooks/use-auth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -70,19 +70,23 @@ export function AppShell({
                 render={<Link href="/dashboard" />}
                 tooltip="DevPilot"
               >
-                <DevPilotIcon className="size-8 rounded-[10px]" />
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">DevPilot</span>
-                  <span className="truncate text-xs text-muted-foreground">
-                    Chat with your code
-                  </span>
+                <div className="flex items-center gap-3">
+                  <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10">
+                    <DevPilotIcon className="size-6 text-primary" />
+                  </div>
+                  <div className="grid flex-1 text-left text-sm leading-tight">
+                    <span className="truncate font-semibold text-foreground">DevPilot</span>
+                    <span className="truncate text-xs text-muted-foreground">
+                      Chat with your code
+                    </span>
+                  </div>
                 </div>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarHeader>
 
-        <SidebarContent>
+        <SidebarContent className="space-y-1">
           {dashboardNavGroups.map((group) => (
             <SidebarGroup key={group.label}>
               <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
@@ -98,8 +102,9 @@ export function AppShell({
                         )}
                         tooltip={item.title}
                         render={<Link href={item.href} />}
+                        size="default"
                       >
-                        <item.icon />
+                        <item.icon className="size-4" />
                         <span>{item.title}</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -122,17 +127,17 @@ export function AppShell({
                     />
                   }
                 >
-                  <Avatar className="size-8 rounded-lg">
+                  <Avatar className="size-9 rounded-xl">
                     <AvatarImage
                       src={user?.avatarUrl ?? undefined}
                       alt={user?.displayName}
                     />
-                    <AvatarFallback className="rounded-lg">
+                    <AvatarFallback className="rounded-xl bg-primary/10 text-primary">
                       {(user?.displayName ?? "DP").slice(0, 2).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-medium">
+                    <span className="truncate font-medium text-foreground">
                       {user?.displayName}
                     </span>
                     <span className="truncate text-xs text-muted-foreground">
@@ -141,15 +146,15 @@ export function AppShell({
                   </div>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
-                  className="min-w-56 rounded-lg"
+                  className="min-w-56 rounded-xl border-border shadow-lg"
                   side="top"
                   align="start"
                   sideOffset={8}
                 >
                   <DropdownMenuGroup>
-                    <DropdownMenuLabel className="font-normal">
+                    <DropdownMenuLabel className="font-normal px-1 py-1">
                       <div className="flex flex-col gap-1">
-                        <span className="text-sm font-medium">
+                        <span className="text-sm font-medium text-foreground">
                           {user?.displayName}
                         </span>
                         <span className="text-xs text-muted-foreground">
@@ -160,7 +165,7 @@ export function AppShell({
                   </DropdownMenuGroup>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={() => router.push("/dashboard/settings")}>
-                    <Settings />
+                    <Settings className="size-4" />
                     Settings
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
@@ -168,7 +173,7 @@ export function AppShell({
                     onClick={() => logout.mutate()}
                     disabled={logout.isPending}
                   >
-                    <LogOut />
+                    <LogOut className="size-4" />
                     Log out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -180,18 +185,18 @@ export function AppShell({
 
       <SidebarInset>
         {!hideHeader && (
-          <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur">
+          <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 border-b bg-background/80 px-4 md:px-6 backdrop-blur supports-[backdrop-filter]:bg-background/60">
             <SidebarTrigger className="-ml-1" />
-            <Separator orientation="vertical" className="mr-2 h-4" />
+            <Separator orientation="vertical" className="mr-2 h-5" />
             <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
               <div className="min-w-0">
                 {title && (
-                  <h1 className="truncate font-heading text-sm font-medium">
+                  <h1 className="truncate font-heading text-lg font-semibold text-foreground">
                     {title}
                   </h1>
                 )}
                 {description && (
-                  <p className="truncate text-xs text-muted-foreground">
+                  <p className="truncate text-sm text-muted-foreground">
                     {description}
                   </p>
                 )}
@@ -217,8 +222,10 @@ export function BrandMark({ className }: { className?: string }) {
         className
       )}
     >
-      <DevPilotIcon className="size-8 rounded-[10px]" />
-      <span className="font-heading text-[1.05rem] leading-none">DevPilot</span>
+      <div className="flex size-8 items-center justify-center rounded-xl bg-primary/10">
+        <DevPilotIcon className="size-5 text-primary" />
+      </div>
+      <span className="font-heading text-base leading-none text-foreground">DevPilot</span>
     </div>
   );
 }
@@ -233,8 +240,14 @@ export function GhostButtonLink({
   className?: string;
 }) {
   return (
-    <Button variant="ghost" size="sm" className={className} render={<Link href={href} />}>
+    <Link
+      href={href}
+      className={cn(
+        buttonVariants({ variant: "ghost", size: "sm" }),
+        className
+      )}
+    >
       {children}
-    </Button>
+    </Link>
   );
 }

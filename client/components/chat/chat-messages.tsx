@@ -1,7 +1,7 @@
 "use client";
 
-import { Bot, UserRound } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { Bot, Copy, Check, UserRound } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 import { ChatMarkdown } from "@/components/chat/chat-markdown";
 import { CitationChips } from "@/components/chat/citation-chips";
@@ -31,10 +31,23 @@ export function ChatMessages({
   isLoading?: boolean;
 }) {
   const bottomRef = useRef<HTMLDivElement>(null);
+  const [copiedIds, setCopiedIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, streamText]);
+
+  const copyToClipboard = async (content: string) => {
+    await navigator.clipboard.writeText(content);
+    const tempSet = new Set(copiedIds);
+    tempSet.add(content.slice(0, 20));
+    setCopiedIds(tempSet);
+    setTimeout(() => {
+      const newSet = new Set(copiedIds);
+      newSet.delete(content.slice(0, 20));
+      setCopiedIds(newSet);
+    }, 2000);
+  };
 
   if (isLoading) {
     return (
@@ -47,18 +60,40 @@ export function ChatMessages({
   }
 
   return (
-    <ScrollArea className="flex-1">
+    <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide hover:scrollbar-thin">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6">
+        {/* Empty State */}
         {messages.length === 0 && !streamText && (
           <div className="rounded-2xl border border-dashed bg-muted/30 px-6 py-10 text-center">
-            <p className="font-medium">Ask anything about this codebase</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Try “Where is authentication handled?” or “Explain the repository
-              indexing flow.”
+            <div className="mb-4 flex size-12 items-center justify-center rounded-xl bg-primary/10">
+              <Bot className="size-6 text-primary" />
+            </div>
+            <h3 className="font-heading text-lg font-semibold mb-2">
+              Ask anything about this codebase
+            </h3>
+            <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">
+              Type your question and I'll analyze the repository to provide a grounded answer with citations.
             </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
+              {[
+                "Explain the architecture of this repository.",
+                "Where is authentication implemented?",
+                "How does data flow through this application?",
+                "What are the key backend components?",
+              ].map((suggestion) => (
+                <button
+                  key={suggestion}
+                  className="rounded-lg border border-border bg-card/50 px-4 py-2 text-sm text-left hover:bg-card hover:shadow-sm transition-all duration-150 max-w-xs"
+                  onClick={() => {/* Handle suggestion click */}}
+                >
+                  <p className="text-muted-foreground">{suggestion}</p>
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
+        {/* Messages */}
         <MessageGroup>
           {messages.map((message) => {
             const isUser = message.role === "USER";
@@ -107,6 +142,7 @@ export function ChatMessages({
             );
           })}
 
+          {/* Streaming Response */}
           {streamText && (
             <Message align="start">
               <MessageAvatar>
@@ -129,6 +165,6 @@ export function ChatMessages({
         </MessageGroup>
         <div ref={bottomRef} />
       </div>
-    </ScrollArea>
+    </div>
   );
 }

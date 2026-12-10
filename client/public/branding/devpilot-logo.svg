@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Main logo circle -->
+  <circle cx="50" cy="50" r="45" fill="#10B981" stroke="#0D1117" stroke-width="2"/>
+
+  <!-- Inner circle -->
+  <circle cx="50" cy="50" r="30" fill="#0D1117"/>
+
+  <!-- D/P stylized symbol combining angular brackets and a forward slash -->
+  <path d="M25 45l10 10-10 10" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Accent line representing code flow -->
+  <path d="M50 25v50" stroke="#10B981" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Dot indicating intelligence point -->
+  <circle cx="65" cy="50" r="5" fill="#10B981"/>
+  <circle cx="65" cy="50" r="2" fill="#0D1117"/>
+</svg>

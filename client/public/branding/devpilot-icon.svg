@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <!-- Main container -->
+  <circle cx="24" cy="24" r="22" fill="#10B981" stroke="#0D1117" stroke-width="1.5"/>
+
+  <!-- Symbol: angular brackets with forward slash -->
+  <path d="M14 24l8-8v16l-8-8z" fill="#0D1117" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Intelligence pulse line -->
+  <path d="M24 14v20" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Central dot -->
+  <circle cx="32" cy="24" r="4" fill="#10B981"/>
+  <circle cx="32" cy="24" r="1.5" fill="#0D1117"/>
+</svg>

@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Moon, Sun, UserRound } from "lucide-react";
+import { LogOut, Moon, Sun, UserRound, Shield } from "lucide-react";
 import { useTheme } from "next-themes";
 
 import { GitHubIcon } from "@/components/icons/github-icon";
@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { useCurrentUser, useLogout } from "@/hooks/use-auth";
+import { cn } from "@/lib/utils";
 
 export function SettingsDashboard() {
   const { data: user } = useCurrentUser();
@@ -28,26 +29,27 @@ export function SettingsDashboard() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-4 md:p-6">
-      <Card>
+      {/* Profile Section */}
+      <Card variant="elevated">
         <CardHeader>
           <CardTitle>Profile</CardTitle>
           <CardDescription>
-            Your GitHub account connected to DevPilot.
+            Your connected GitHub account information.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex items-center gap-4">
-            <Avatar className="size-14 rounded-xl">
+        <CardContent className="space-y-6">
+          <div className="flex items-center gap-5">
+            <Avatar className="size-16 rounded-xl">
               <AvatarImage
                 src={user?.avatarUrl ?? undefined}
                 alt={user?.displayName}
               />
-              <AvatarFallback className="rounded-xl">
+              <AvatarFallback className="rounded-xl bg-primary/10 text-primary">
                 {(user?.displayName ?? "DP").slice(0, 2).toUpperCase()}
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0">
-              <p className="truncate font-medium">{user?.displayName}</p>
+              <p className="truncate text-lg font-medium">{user?.displayName}</p>
               <p className="truncate text-sm text-muted-foreground">
                 @{user?.githubUsername}
               </p>
@@ -72,21 +74,31 @@ export function SettingsDashboard() {
                 GitHub OAuth
               </span>
             </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-muted-foreground">Account type</span>
+              <span className="inline-flex items-center gap-1.5 font-medium text-muted-foreground">
+                <Shield className="size-4" />
+                Connected
+              </span>
+            </div>
           </div>
         </CardContent>
       </Card>
 
-      <Card>
+      {/* Appearance Section */}
+      <Card variant="elevated">
         <CardHeader>
           <CardTitle>Appearance</CardTitle>
           <CardDescription>
             Customize how DevPilot looks on your device.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-5">
           <div className="flex items-center justify-between gap-4">
             <div className="space-y-1">
-              <Label htmlFor="dark-mode">Dark mode</Label>
+              <Label htmlFor="dark-mode" className="text-base">
+                Dark mode
+              </Label>
               <p className="text-sm text-muted-foreground">
                 Switch between light and dark themes.
               </p>
@@ -108,9 +120,9 @@ export function SettingsDashboard() {
 
           <div className="flex items-center justify-between gap-4">
             <div className="space-y-1">
-              <Label>Theme selector</Label>
+              <Label className="text-base">Theme</Label>
               <p className="text-sm text-muted-foreground">
-                Current theme: {theme ?? "system"}
+                Current theme: <span className="font-medium">{theme ?? "system"}</span>
               </p>
             </div>
             <ModeToggle />
@@ -118,7 +130,8 @@ export function SettingsDashboard() {
         </CardContent>
       </Card>
 
-      <Card>
+      {/* Account Actions Section */}
+      <Card variant="elevated">
         <CardHeader>
           <CardTitle>Account actions</CardTitle>
           <CardDescription>

@@ -15,7 +15,7 @@ import { IndexErrorAlert } from "@/components/dashboard/index-error-alert";
 import { LanguageBadge } from "@/components/dashboard/language-badge";
 import { IndexStatusBadge } from "@/components/dashboard/repo-status";
 import { LanguageIcon } from "@/components/icons/language-icon";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
 import { getRepoProgress, useStartIndexing } from "@/hooks/use-repos";
@@ -46,26 +46,26 @@ export function RepoCard({ repo }: { repo: Repository }) {
   return (
     <article
       className={cn(
-        "group flex flex-col overflow-hidden rounded-2xl border border-dashed bg-card/80 shadow-md shadow-foreground/5 transition-all",
+        "group flex flex-col overflow-hidden rounded-2xl border transition-all duration-300",
         isFailed
-          ? "border-destructive/30 bg-destructive/2 hover:border-destructive/40"
-          : "border-border/80 hover:-translate-y-0.5 hover:border-foreground/15 hover:shadow-lg hover:shadow-foreground/10"
+          ? "border-destructive/20 bg-destructive/5 hover:border-destructive/30 hover:bg-destructive/10"
+          : "border-border/50 bg-card/80 hover:border-border hover:bg-card hover:-translate-y-1 hover:shadow-xl"
       )}
     >
-      <div className="border-b border-dashed border-border/70 p-4">
+      <div className="border-b border-border/50 p-4 md:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-3">
             <LanguageBadge language={repo.language} showLabel={false} />
             <div className="min-w-0">
               <p className="truncate text-xs text-muted-foreground">{repo.owner}</p>
-              <h3 className="truncate font-medium">{repo.name}</h3>
+              <h3 className="truncate font-medium text-foreground">{repo.name}</h3>
             </div>
           </div>
           <IndexStatusBadge status={repo.indexStatus} />
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-4">
+      <div className="flex flex-1 flex-col gap-3 p-4 md:p-5">
         {!isFailed && (
           <p className="line-clamp-2 min-h-10 text-sm text-muted-foreground">
             {repo.description || "No description provided."}
@@ -80,17 +80,17 @@ export function RepoCard({ repo }: { repo: Repository }) {
 
         <div className="flex flex-wrap items-center gap-2">
           {repo.isPrivate && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-dashed px-2 py-0.5 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
               <Lock className="size-3" />
               Private
             </span>
           )}
-          <span className="inline-flex items-center gap-1 rounded-full border border-dashed px-2 py-0.5 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
             <GitBranch className="size-3" />
             {repo.defaultBranch}
           </span>
           {repo.language && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-dashed px-2 py-0.5 text-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-xs">
               <LanguageIcon language={repo.language} size="sm" />
               {repo.language}
             </span>
@@ -98,10 +98,10 @@ export function RepoCard({ repo }: { repo: Repository }) {
           {repo.chunkCount > 0 && (
             <span
               className={cn(
-                "rounded-full border border-dashed px-2 py-0.5 text-xs",
+                "rounded-full border px-2 py-0.5 text-xs",
                 isFailed
-                  ? "border-destructive/20 text-destructive/80"
-                  : "text-muted-foreground"
+                  ? "border-destructive/20 text-destructive/80 bg-destructive/5"
+                  : "border-border text-muted-foreground"
               )}
             >
               {repo.chunkCount.toLocaleString()} chunks
@@ -111,7 +111,7 @@ export function RepoCard({ repo }: { repo: Repository }) {
         </div>
 
         {isIndexing && (
-          <div className="space-y-2 rounded-xl border border-dashed bg-muted/30 p-3">
+          <div className="space-y-2 rounded-xl border border-border/50 bg-muted/30 p-3">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Indexing…</span>
               <span>
@@ -127,17 +127,20 @@ export function RepoCard({ repo }: { repo: Repository }) {
         )}
       </div>
 
-      <div className="mt-auto flex items-center justify-between gap-2 border-t border-dashed border-border/70 p-4">
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-border/50 p-4 md:p-5">
         {repo.htmlUrl ? (
-          <Button
-              nativeButton={false}
-              variant="ghost"
-              size="sm"
-              render={<a href={repo.htmlUrl} target="_blank" rel="noreferrer" />}
+          <a
+            href={repo.htmlUrl}
+            target="_blank"
+            rel="noreferrer"
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "sm" }),
+              "inline-flex items-center gap-1.5"
+            )}
           >
             <ExternalLink data-icon="inline-start" />
             GitHub
-          </Button>
+          </a>
         ) : (
           <span />
         )}
@@ -151,8 +154,8 @@ export function RepoCard({ repo }: { repo: Repository }) {
           )}
           <Button
             size="sm"
-            variant={isFailed ? "outline" : "default"}
-            className={cn(isFailed && "border-destructive/30 text-destructive hover:bg-destructive/10")}
+            variant={isFailed ? "destructive" : "default"}
+            className={cn(isFailed && "hover:bg-destructive/20")}
             disabled={isIndexing}
             onClick={handlePrimary}
           >

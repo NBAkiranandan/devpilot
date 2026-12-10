@@ -53,72 +53,73 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.141 0.005 285.823);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.525 0.223 3.958);
-  --primary-foreground: oklch(0.971 0.014 343.198);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.705 0.015 286.067);
-  --chart-1: oklch(0.871 0.006 286.286);
-  --chart-2: oklch(0.552 0.016 285.938);
-  --chart-3: oklch(0.442 0.017 285.786);
-  --chart-4: oklch(0.37 0.013 285.805);
-  --chart-5: oklch(0.274 0.006 286.033);
+  /* Dark-first design - premium developer SaaS */
+  --background: #090B0A;
+  --foreground: #F5F7F5;
+  --card: #121614;
+  --card-foreground: #F5F7F5;
+  --popover: #121614;
+  --popover-foreground: #F5F7F5;
+  --primary: #10B981;
+  --primary-foreground: #090B0A;
+  --secondary: #171D19;
+  --secondary-foreground: #F5F7F5;
+  --muted: #171D19;
+  --muted-foreground: #737D75;
+  --accent: #171D19;
+  --accent-foreground: #F5F7F5;
+  --destructive: #EF4444;
+  --border: #252D27;
+  --input: #252D27;
+  --ring: #10B981;
+  --chart-1: #10B981;
+  --chart-2: #10B981;
+  --chart-3: #F59E0B;
+  --chart-4: #EF4444;
+  --chart-5: #3B82F6;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: oklch(0.592 0.249 0.584);
-  --sidebar-primary-foreground: oklch(0.971 0.014 343.198);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.705 0.015 286.067);
+  --sidebar: #0D100F;
+  --sidebar-foreground: #F5F7F5;
+  --sidebar-primary: #10B981;
+  --sidebar-primary-foreground: #090B0A;
+  --sidebar-accent: #171D19;
+  --sidebar-accent-foreground: #F5F7F5;
+  --sidebar-border: #252D27;
+  --sidebar-ring: #10B981;
 }
 
-.dark {
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.21 0.006 285.885);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.21 0.006 285.885);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.459 0.187 3.815);
-  --primary-foreground: oklch(0.971 0.014 343.198);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.552 0.016 285.938);
-  --chart-1: oklch(0.871 0.006 286.286);
-  --chart-2: oklch(0.552 0.016 285.938);
-  --chart-3: oklch(0.442 0.017 285.786);
-  --chart-4: oklch(0.37 0.013 285.805);
-  --chart-5: oklch(0.274 0.006 286.033);
-  --sidebar: oklch(0.21 0.006 285.885);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.656 0.241 354.308);
-  --sidebar-primary-foreground: oklch(0.971 0.014 343.198);
-  --sidebar-accent: oklch(0.274 0.006 286.033);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.552 0.016 285.938);
+.light {
+  --background: #FAFAFA;
+  --foreground: #090B0A;
+  --card: #FFFFFF;
+  --card-foreground: #090B0A;
+  --popover: #FFFFFF;
+  --popover-foreground: #090B0A;
+  --primary: #059669;
+  --primary-foreground: #FAFAFA;
+  --secondary: #F4F4F5;
+  --secondary-foreground: #090B0A;
+  --muted: #F4F4F5;
+  --muted-foreground: #737D75;
+  --accent: #F4F4F5;
+  --accent-foreground: #090B0A;
+  --destructive: #DC2626;
+  --border: #E4E4E7;
+  --input: #E4E4E7;
+  --ring: #059669;
+  --chart-1: #059669;
+  --chart-2: #059669;
+  --chart-3: #D97706;
+  --chart-4: #DC2626;
+  --chart-5: #2563EB;
+  --sidebar: #FAFAFA;
+  --sidebar-foreground: #090B0A;
+  --sidebar-primary: #059669;
+  --sidebar-primary-foreground: #FAFAFA;
+  --sidebar-accent: #F4F4F5;
+  --sidebar-accent-foreground: #090B0A;
+  --sidebar-border: #E4E4E7;
+  --sidebar-ring: #059669;
 }
 
 @layer base {
@@ -137,5 +138,79 @@
   }
   html {
     font-family: var(--font-geist-sans), sans-serif;
+  }
+}
+
+/* Custom scrollbar utilities - using Tailwind v4 compatible syntax */
+@utility scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--border);
+    border-radius: 3px;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: var(--muted-foreground);
+  }
+}
+
+/* Focus styles */
+@layer base {
+  *:focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+}
+
+/* Smooth transitions */
+@utility transition-smooth {
+  transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@utility transition-slow {
+  transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Gradient text utility */
+@utility text-gradient {
+  @apply bg-gradient-to-r from-primary to-emerald-400 bg-clip-text text-transparent;
+}
+
+/* Subtle glow effects */
+@utility glow-primary {
+  box-shadow: 0 0 20px oklch(from var(--primary) l c h / 0.15);
+  &:hover {
+    box-shadow: 0 0 30px oklch(from var(--primary) l c h / 0.25);
+  }
+}
+
+/* Card hover elevation */
+@utility card-elevated {
+  @apply transition-all duration-300;
+  &:hover {
+    @apply -translate-y-1 shadow-xl;
+    box-shadow: 0 20px 40px -10px oklch(from var(--foreground) l c h / 0.1);
+  }
+}
+
+/* Chat-specific utilities */
+@utility chat-scroll-area {
+  @apply flex-1 min-h-0 overflow-y-auto scrollbar-hide;
+  &:hover {
+    @apply scrollbar-thin;
   }
 }

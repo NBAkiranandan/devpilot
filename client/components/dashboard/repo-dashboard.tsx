@@ -16,6 +16,8 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRefreshRepos, useRepos } from "@/hooks/use-repos";
 import type { IndexStatus } from "@/lib/api";
+import { getGithubLoginUrl } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 type FilterStatus = "ALL" | IndexStatus;
 
@@ -49,7 +51,7 @@ export function RepoDashboard() {
     reposQuery.data?.filter((r) => r.indexStatus === "READY").length ?? 0;
 
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="flex min-h-full flex-col bg-background">
       <DashboardHeader
         search={search}
         onSearchChange={setSearch}
@@ -64,6 +66,7 @@ export function RepoDashboard() {
       />
 
       <div className="flex flex-1 flex-col gap-4 p-4 md:p-6">
+        {/* Loading State */}
         {reposQuery.isLoading && (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
@@ -72,13 +75,14 @@ export function RepoDashboard() {
           </div>
         )}
 
+        {/* Error State */}
         {reposQuery.isError && (
           <Empty className="border border-dashed">
             <EmptyHeader>
               <EmptyMedia variant="icon">
                 <FolderGit2 />
               </EmptyMedia>
-              <EmptyTitle>Couldn’t load repositories</EmptyTitle>
+              <EmptyTitle>Couldn't load repositories</EmptyTitle>
               <EmptyDescription>
                 {(reposQuery.error as Error).message}
               </EmptyDescription>
@@ -87,6 +91,7 @@ export function RepoDashboard() {
           </Empty>
         )}
 
+        {/* Empty State (No filter results) */}
         {reposQuery.isSuccess && filtered.length === 0 && (
           <Empty className="border border-dashed">
             <EmptyHeader>
@@ -95,12 +100,20 @@ export function RepoDashboard() {
               </EmptyMedia>
               <EmptyTitle>No repositories match</EmptyTitle>
               <EmptyDescription>
-                Try clearing filters or syncing again.
+                {search || status !== "ALL"
+                  ? "Try clearing filters or syncing again."
+                  : "No repositories found. Sync your GitHub repositories to start."}
               </EmptyDescription>
             </EmptyHeader>
+            {!(search || status !== "ALL") && (
+              <Button asChild>
+                <a href={getGithubLoginUrl()}>Connect GitHub</a>
+              </Button>
+            )}
           </Empty>
         )}
 
+        {/* Repository Grid */}
         {reposQuery.isSuccess && filtered.length > 0 && (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {filtered.map((repo) => (

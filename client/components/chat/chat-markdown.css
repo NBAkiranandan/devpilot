@@ -2,23 +2,27 @@
 .chat-markdown [data-streamdown="heading-2"],
 .chat-markdown [data-streamdown="heading-3"],
 .chat-markdown [data-streamdown="heading-4"] {
-  margin-top: 1rem;
-  margin-bottom: 0.5rem;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.4;
+  color: var(--foreground);
 }
 
 .chat-markdown [data-streamdown="heading-1"] {
-  font-size: 1.25rem;
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
 }
 
 .chat-markdown [data-streamdown="heading-2"] {
-  font-size: 1.125rem;
+  font-size: 1.375rem;
+  letter-spacing: -0.01em;
 }
 
 .chat-markdown [data-streamdown="heading-3"],
 .chat-markdown [data-streamdown="heading-4"] {
-  font-size: 1rem;
+  font-size: 1.125rem;
+  letter-spacing: 0;
 }
 
 .chat-markdown [data-streamdown="heading-1"]:first-child,
@@ -29,7 +33,9 @@
 }
 
 .chat-markdown p {
-  margin: 0.5rem 0;
+  margin: 0.75rem 0;
+  line-height: 1.6;
+  color: var(--foreground);
 }
 
 .chat-markdown p:first-child {
@@ -42,43 +48,120 @@
 
 .chat-markdown [data-streamdown="unordered-list"],
 .chat-markdown [data-streamdown="ordered-list"] {
-  margin: 0.5rem 0;
-  padding-left: 1.25rem;
+  margin: 0.75rem 0;
+  padding-left: 1.5rem;
+  color: var(--foreground);
 }
 
 .chat-markdown [data-streamdown="list-item"] {
-  margin: 0.25rem 0;
+  margin: 0.375rem 0;
+  line-height: 1.5;
 }
 
 .chat-markdown [data-streamdown="list-item"]::marker {
-  color: color-mix(in oklch, var(--foreground) 70%, transparent);
+  color: oklch(from var(--primary) l c h / 0.7);
+  font-weight: 600;
 }
 
 .chat-markdown [data-streamdown="inline-code"] {
-  border-radius: 0.25rem;
-  background: color-mix(in oklch, var(--foreground) 8%, transparent);
+  border-radius: 0.375rem;
+  background: oklch(from var(--foreground) l c h / 0.08);
   padding: 0.125rem 0.375rem;
   font-family: var(--font-mono);
-  font-size: 0.875em;
+  font-size: 0.85em;
+  color: var(--foreground);
 }
 
 .chat-markdown [data-streamdown="code-block"] {
-  margin: 0.75rem 0;
+  margin: 1rem 0;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: oklch(from var(--foreground) l c h / 0.05);
+  border: 1px solid oklch(from var(--border) l c h / 0.5);
+}
+
+.chat-markdown [data-streamdown="code-block"] pre {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
 }
 
 .chat-markdown [data-streamdown="link"] {
   color: var(--primary);
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: 3px;
+}
+
+.chat-markdown [data-streamdown="link"]:hover {
+  color: var(--primary);
+  text-decoration-thickness: 1px;
 }
 
 .chat-markdown [data-streamdown="blockquote"] {
-  margin: 0.75rem 0;
-  border-left: 3px solid var(--border);
-  padding-left: 0.875rem;
+  margin: 1rem 0;
+  border-left: 4px solid var(--border);
+  padding-left: 1rem;
   color: var(--muted-foreground);
+  background: oklch(from var(--muted) l c h / 0.3);
+  border-radius: 0 0.5rem 0.5rem 0;
 }
 
 .chat-markdown [data-streamdown="strong"] {
   font-weight: 600;
+  color: var(--foreground);
+}
+
+.chat-markdown [data-streamdown="horizontal-rule"] {
+  margin: 1.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+/* Table styles */
+.chat-markdown [data-streamdown="table"] {
+  margin: 1rem 0;
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9em;
+}
+
+.chat-markdown [data-streamdown="table"] th,
+.chat-markdown [data-streamdown="table"] td {
+  padding: 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.chat-markdown [data-streamdown="table"] th {
+  background: oklch(from var(--muted) l c h / 0.3);
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.chat-markdown [data-streamdown="table"] tr:hover {
+  background: oklch(from var(--muted) l c h / 0.2);
+}
+
+.chat-markdown [data-streamdown="table"] tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Image and video styles */
+.chat-markdown [data-streamdown="image"] {
+  margin: 1rem 0;
+  border-radius: 0.75rem;
+  max-width: 100%;
+  height: auto;
+}
+
+.chat-markdown [data-streamdown="video"] {
+  margin: 1rem 0;
+  border-radius: 0.75rem;
+  max-width: 100%;
+}
+
+.chat-markdown [data-streamdown="audio"] {
+  margin: 1rem 0;
+  display: block;
+  width: 100%;
 }

@@ -26,7 +26,7 @@ export function DevPilotIcon({
         width="64"
         height="64"
         rx="15"
-        fill={mono ? "currentColor" : "#0D9488"}
+        fill={mono ? "currentColor" : "oklch(0.656 0.241 354.308)"}
       />
       <path
         d="M22 30l7 7-7 7"
@@ -66,7 +66,7 @@ export function DevPilotLogo({
       className={cn("shrink-0", className)}
       {...props}
     >
-      <rect width="64" height="64" rx="15" fill="#0D9488" />
+      <rect width="64" height="64" rx="15" fill="oklch(0.656 0.241 354.308)" />
       <path
         d="M22 30l7 7-7 7"
         stroke="#FFFFFF"

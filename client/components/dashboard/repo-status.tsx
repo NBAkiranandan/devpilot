@@ -24,17 +24,17 @@ export function IndexStatusBadge({
 }) {
   const variant =
     status === "READY"
-      ? "default"
+      ? "success"
       : status === "FAILED"
         ? "destructive"
         : status === "INDEXING"
-          ? "secondary"
+          ? "warning"
           : "outline";
 
   return (
     <Badge variant={variant} className={cn(className)}>
       {status === "INDEXING" && (
-        <span className="mr-1 size-1.5 animate-pulse rounded-full bg-current" />
+        <span className="mr-1.5 size-1.5 animate-pulse rounded-full bg-current" />
       )}
       {indexStatusLabel(status)}
     </Badge>
