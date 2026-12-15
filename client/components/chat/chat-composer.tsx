@@ -1,80 +1,83 @@
 "use client";
-
-import { useState } from "react";
-import { SendHorizontal, Square, Loader2 } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Kbd } from "@/components/ui/kbd";
-
-export function ChatComposer({
-  disabled,
+import { memo, useState, useLayoutEffect, useRef } from "react";
+import { ArrowUp, Square } from "lucide-react";
+export const ChatComposer = memo(function ChatComposer({
   streaming,
   onSend,
   onStop,
 }: {
-  disabled?: boolean;
-  streaming?: boolean;
-  onSend: (content: string) => void | Promise<void>;
-  onStop?: () => void;
+  streaming: boolean;
+  onSend: (text: string) => Promise<void>;
+  onStop: () => void;
 }) {
   const [value, setValue] = useState("");
-
-  async function submit() {
-    const content = value.trim();
-    if (!content || disabled || streaming) return;
+  const field = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const node = field.current!;
+    // Browsers with field-sizing handle wrapping and viewport changes natively.
+    if (CSS.supports("field-sizing", "content")) return;
+    let width = 0;
+    const resize = () => {
+      node.style.height = "auto";
+      node.style.height = node.scrollHeight + "px";
+    };
+    const observer = new ResizeObserver(() => {
+      if (width !== node.clientWidth) {
+        width = node.clientWidth;
+        resize();
+      }
+    });
+    observer.observe(node);
+    resize();
+    return () => observer.disconnect();
+  }, [value]);
+  function submit() {
+    if (streaming || !value.trim()) return;
+    void onSend(value.trim());
     setValue("");
-    await onSend(content);
+    field.current?.focus();
   }
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      void submit();
-    }
-  };
-
   return (
-    <div className="border-t bg-background/80 p-4 backdrop-blur-sm">
-      <div className="mx-auto max-w-3xl space-y-2">
-        <div className="flex items-end gap-2 rounded-2xl border bg-card p-2 shadow-sm shadow-foreground/5 transition-all duration-150 focus-within:shadow-md">
-          <Textarea
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            placeholder="Ask about architecture, files, flows..."
-            disabled={disabled}
-            className="min-h-12 flex-1 border-0 bg-transparent px-3 py-2 shadow-none focus-visible:ring-0 resize-none"
-            onKeyDown={handleKeyDown}
-          />
-          {streaming ? (
-            <Button
-              size="icon-lg"
-              variant="secondary"
-              onClick={onStop}
-              aria-label="Stop generating"
-              className="shrink-0"
-            >
-              <Square className="size-5" />
-            </Button>
-          ) : (
-            <Button
-              size="icon-lg"
-              disabled={disabled || !value.trim()}
-              onClick={() => void submit()}
-              aria-label="Send message"
-              className="shrink-0"
-            >
-              {disabled ? <Loader2 className="size-5 animate-spin" /> : <SendHorizontal className="size-5" />}
-            </Button>
-          )}
-        </div>
-        <div className="flex justify-center">
-          <p className="px-1 text-xs text-muted-foreground">
-            Press <Kbd>Enter</Kbd> to send · <Kbd>Shift</Kbd> + <Kbd>Enter</Kbd>{" "}
-            for a new line
-          </p>
-        </div>
+    <div className="compose-wrap column">
+      <div className="composer">
+        <textarea
+          ref={field}
+          rows={1}
+          value={value}
+          aria-label="Ask DevPilot"
+          placeholder="Ask about your code…"
+          title="Enter to send · Shift + Enter for a new line"
+          onChange={(e) => setValue(e.target.value)}
+          onKeyDown={(e) => {
+            if (
+              e.key === "Enter" &&
+              !e.shiftKey &&
+              !e.nativeEvent.isComposing &&
+              e.nativeEvent.keyCode !== 229
+            ) {
+              e.preventDefault();
+              submit();
+            }
+          }}
+        />
+        {streaming ? (
+          <button
+            className="stop"
+            aria-label="Stop generating"
+            onClick={onStop}
+          >
+            <Square fill="currentColor" />
+          </button>
+        ) : (
+          <button
+            aria-label="Send message"
+            disabled={!value.trim()}
+            onClick={submit}
+          >
+            <ArrowUp />
+          </button>
+        )}
       </div>
     </div>
   );
-}
+});

@@ -1,127 +1,142 @@
 "use client";
-
-import { useMemo, useState } from "react";
-import { FolderGit2 } from "lucide-react";
-
-import { DashboardHeader } from "@/components/dashboard/dashboard-header";
-import { RepoCard } from "@/components/dashboard/repo-card";
-import { Button } from "@/components/ui/button";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useRefreshRepos, useRepos } from "@/hooks/use-repos";
-import type { IndexStatus } from "@/lib/api";
-import { getGithubLoginUrl } from "@/lib/api";
-import { cn } from "@/lib/utils";
-
-type FilterStatus = "ALL" | IndexStatus;
-
+import { useState, useMemo, useDeferredValue } from "react";
+import { Search, LayoutGrid, List, RefreshCw, FolderGit2 } from "lucide-react";
+import { useRepos, useRefreshRepos } from "@/hooks/use-repos";
+import { labels } from "./repo-status";
+import { RepoCard } from "./repo-card";
 export function RepoDashboard() {
-  const reposQuery = useRepos();
-  const refresh = useRefreshRepos();
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<FilterStatus>("ALL");
-  const [visibility, setVisibility] = useState<"all" | "public" | "private">(
-    "all"
+  const repos = useRepos(),
+    refresh = useRefreshRepos();
+  const [search, setSearch] = useState(""),
+    [status, setStatus] = useState(""),
+    [visibility, setVisibility] = useState(""),
+    [list, setList] = useState(false);
+  const q = useDeferredValue(search.trim().toLowerCase());
+  const filtered = useMemo(
+    () =>
+      repos.data?.filter(
+        (r) =>
+          (!status || status === r.indexStatus) &&
+          (!visibility || r.isPrivate === (visibility === "private")) &&
+          [r.fullName, r.description, r.language, r.defaultBranch]
+            .join(" ")
+            .toLowerCase()
+            .includes(q),
+      ) ?? [],
+    [repos.data, q, status, visibility],
   );
-
-  const filtered = useMemo(() => {
-    const list = reposQuery.data ?? [];
-    const q = search.trim().toLowerCase();
-
-    return list.filter((repo) => {
-      if (status !== "ALL" && repo.indexStatus !== status) return false;
-      if (visibility === "private" && !repo.isPrivate) return false;
-      if (visibility === "public" && repo.isPrivate) return false;
-      if (!q) return true;
-      return (
-        repo.fullName.toLowerCase().includes(q) ||
-        (repo.description ?? "").toLowerCase().includes(q) ||
-        (repo.language ?? "").toLowerCase().includes(q)
-      );
-    });
-  }, [reposQuery.data, search, status, visibility]);
-
-  const readyCount =
-    reposQuery.data?.filter((r) => r.indexStatus === "READY").length ?? 0;
-
   return (
-    <div className="flex min-h-full flex-col bg-background">
-      <DashboardHeader
-        search={search}
-        onSearchChange={setSearch}
-        visibility={visibility}
-        onVisibilityChange={setVisibility}
-        status={status}
-        onStatusChange={setStatus}
-        totalCount={reposQuery.data?.length}
-        readyCount={readyCount}
-        onSync={() => refresh.mutate()}
-        isSyncing={refresh.isPending || reposQuery.isFetching}
-      />
-
-      <div className="flex flex-1 flex-col gap-4 p-4 md:p-6">
-        {/* Loading State */}
-        {reposQuery.isLoading && (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-64 rounded-2xl" />
-            ))}
-          </div>
-        )}
-
-        {/* Error State */}
-        {reposQuery.isError && (
-          <Empty className="border border-dashed">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <FolderGit2 />
-              </EmptyMedia>
-              <EmptyTitle>Couldn't load repositories</EmptyTitle>
-              <EmptyDescription>
-                {(reposQuery.error as Error).message}
-              </EmptyDescription>
-            </EmptyHeader>
-            <Button onClick={() => void reposQuery.refetch()}>Try again</Button>
-          </Empty>
-        )}
-
-        {/* Empty State (No filter results) */}
-        {reposQuery.isSuccess && filtered.length === 0 && (
-          <Empty className="border border-dashed">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <FolderGit2 />
-              </EmptyMedia>
-              <EmptyTitle>No repositories match</EmptyTitle>
-              <EmptyDescription>
-                {search || status !== "ALL"
-                  ? "Try clearing filters or syncing again."
-                  : "No repositories found. Sync your GitHub repositories to start."}
-              </EmptyDescription>
-            </EmptyHeader>
-            {!(search || status !== "ALL") && (
-              <Button asChild>
-                <a href={getGithubLoginUrl()}>Connect GitHub</a>
-              </Button>
-            )}
-          </Empty>
-        )}
-
-        {/* Repository Grid */}
-        {reposQuery.isSuccess && filtered.length > 0 && (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {filtered.map((repo) => (
-              <RepoCard key={repo.id} repo={repo} />
-            ))}
-          </div>
-        )}
+    <>
+      <div className="section-heading">
+        <div>
+          <h1>Repositories</h1>
+          <p aria-live="polite">
+            {repos.data
+              ? filtered.length +
+                " of " +
+                repos.data.length +
+                " repositories · " +
+                repos.data.filter((r) => r.indexStatus === "READY").length +
+                " ready to chat"
+              : "GitHub workspace"}
+          </p>
+        </div>
+        <button
+          className="btn primary"
+          onClick={() => refresh.mutate()}
+          disabled={refresh.isPending || repos.isLoading}
+        >
+          <RefreshCw className={refresh.isPending ? "animate-spin" : ""} />
+          Sync GitHub
+        </button>
       </div>
-    </div>
+      <div className="filters">
+        <label className="search">
+          <Search />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search repositories, branches, languages…"
+            aria-label="Search repositories"
+          />
+        </label>
+        <select
+          aria-label="Index status"
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+        >
+          <option value="">All statuses</option>
+          {Object.entries(labels).map(([s, l]) => (
+            <option key={s} value={s}>
+              {l}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Visibility"
+          value={visibility}
+          onChange={(e) => setVisibility(e.target.value)}
+        >
+          <option value="">All visibility</option>
+          <option value="private">Private</option>
+          <option value="public">Public</option>
+        </select>
+        <div className="switcher">
+          <button
+            className="tool"
+            aria-label="Grid view"
+            aria-pressed={!list}
+            onClick={() => setList(false)}
+          >
+            <LayoutGrid />
+          </button>
+          <button
+            className="tool"
+            aria-label="List view"
+            aria-pressed={list}
+            onClick={() => setList(true)}
+          >
+            <List />
+          </button>
+        </div>
+      </div>
+      {repos.isLoading ? (
+        <p role="status">Loading repositories…</p>
+      ) : repos.isError ? (
+        <button className="btn" onClick={() => repos.refetch()}>
+          Unable to load repositories. Retry
+        </button>
+      ) : !filtered.length ? (
+        <div className="blank">
+          <FolderGit2 />
+          <h2>
+            {repos.data?.length
+              ? "No matching repositories"
+              : "No repositories connected"}
+          </h2>
+          {repos.data?.length ? (
+            <button
+              className="btn"
+              onClick={() => {
+                setSearch("");
+                setStatus("");
+                setVisibility("");
+              }}
+            >
+              Clear filters
+            </button>
+          ) : (
+            <p>Sync GitHub to check for available repositories.</p>
+          )}
+        </div>
+      ) : (
+        <div className={list ? "repo-list" : "repo-grid"}>
+          {filtered.map((repo) => (
+            <RepoCard key={repo.id} repo={repo} />
+          ))}
+        </div>
+      )}
+    </>
   );
 }

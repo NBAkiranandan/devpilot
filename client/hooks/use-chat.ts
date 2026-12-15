@@ -1,131 +1,126 @@
 "use client";
-
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
-import { useCallback, useRef, useState } from "react";
-
-import { api, type ChatMessage } from "@/lib/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { api, type ChatMessage, type ChatSession } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
 import { streamChatMessage } from "@/lib/stream-chat";
 import { toast } from "@/components/ui/toast";
-
+const keys = queryKeys.chat;
 export function useChatSessions(repositoryId: string, enabled = true) {
   return useQuery({
-    queryKey: queryKeys.chat.sessions(repositoryId),
-    queryFn: () => api.listSessions(repositoryId),
-    enabled: Boolean(repositoryId) && enabled,
+    queryKey: keys.sessions(repositoryId),
+    queryFn: ({ signal }) => api.listSessions(repositoryId, signal),
+    enabled: !!repositoryId && enabled,
   });
 }
-
-export function useChatMessages(sessionId: string | null) {
+export function useChatMessages(id: string) {
   return useQuery({
-    queryKey: queryKeys.chat.messages(sessionId ?? ""),
-    queryFn: () => api.getMessages(sessionId!),
-    enabled: Boolean(sessionId),
+    queryKey: keys.messages(id),
+    queryFn: ({ signal }) => api.getMessages(id, signal),
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 }
-
 export function useCreateChatSession(repositoryId: string) {
-  const queryClient = useQueryClient();
-
+  const client = useQueryClient();
   return useMutation({
     mutationFn: (title?: string) => api.createSession(repositoryId, title),
     onSuccess: (session) => {
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.chat.sessions(repositoryId),
-      });
-      queryClient.setQueryData(queryKeys.chat.messages(session.id), []);
+      client.setQueryData<ChatSession[]>(
+        keys.sessions(repositoryId),
+        (prev) => [session, ...(prev ?? []).filter((s) => s.id !== session.id)],
+      );
+      client.setQueryData(keys.messages(session.id), []);
     },
-    onError: (error: Error) => {
+    onError: (error: Error) =>
       toast.add({
         title: "Could not create chat",
         description: error.message,
         type: "error",
-      });
-    },
+      }),
   });
 }
 
-export function useStreamChat(sessionId: string | null) {
-  const queryClient = useQueryClient();
+// Mounted once per keyed conversation. Never carry a draft response across sessions.
+export function useStreamChat(id: string) {
+  const client = useQueryClient();
   const [streaming, setStreaming] = useState(false);
-  const [streamText, setStreamText] = useState("");
-  const abortRef = useRef<AbortController | null>(null);
-
+  const [streamText, setText] = useState("");
+  const active = useRef<AbortController | null>(null);
+  const stop = useCallback(() => active.current?.abort(), []);
+  useEffect(() => stop, [stop]);
   const send = useCallback(
     async (content: string) => {
-      if (!sessionId || !content.trim() || streaming) return;
-
-      abortRef.current?.abort();
+      if (active.current || !content.trim()) return;
       const controller = new AbortController();
-      abortRef.current = controller;
-
-      const optimisticId = `temp-${Date.now()}`;
+      active.current = controller;
+      const key = keys.messages(id);
       const optimistic: ChatMessage = {
-        id: optimisticId,
+        id: "temp-" + Date.now(),
+        content,
         role: "USER",
-        content: content.trim(),
         citations: [],
         createdAt: new Date().toISOString(),
       };
-
-      queryClient.setQueryData<ChatMessage[]>(
-        queryKeys.chat.messages(sessionId),
-        (prev) => [...(prev ?? []), optimistic]
-      );
-
       setStreaming(true);
-      setStreamText("");
-
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      let reply = "",
+        complete = false;
       try {
-        await streamChatMessage(sessionId, content.trim(), {
+        await client.cancelQueries({ queryKey: key });
+        if (controller.signal.aborted) return;
+        client.setQueryData<ChatMessage[]>(key, (old) => [
+          ...(old ?? []),
+          optimistic,
+        ]);
+        await streamChatMessage(id, content, {
           signal: controller.signal,
-          onUserMessage: (message) => {
-            queryClient.setQueryData<ChatMessage[]>(
-              queryKeys.chat.messages(sessionId),
-              (prev) => [
-                ...(prev ?? []).filter((m) => m.id !== optimisticId),
-                message,
-              ]
-            );
-          },
+          onUserMessage: (message) =>
+            client.setQueryData<ChatMessage[]>(key, (old) =>
+              old?.map((m) => (m.id === optimistic.id ? message : m)),
+            ),
           onToken: (token) => {
-            setStreamText((prev) => prev + token);
+            reply += token;
+            if (!timer)
+              timer = setTimeout(() => {
+                timer = undefined;
+                setText(reply);
+              }, 50);
           },
           onAssistantMessage: (message) => {
-            queryClient.setQueryData<ChatMessage[]>(
-              queryKeys.chat.messages(sessionId),
-              (prev) => [...(prev ?? []), message]
-            );
-            setStreamText("");
+            complete = true;
+            clearTimeout(timer);
+            client.setQueryData<ChatMessage[]>(key, (old) => [
+              ...(old ?? []),
+              message,
+            ]);
+            setText("");
           },
         });
-      } catch (err) {
-        if ((err as Error).name === "AbortError") return;
-        toast.add({
-          title: "Message failed",
-          description: err instanceof Error ? err.message : "Unknown error",
-          type: "error",
-        });
-        queryClient.setQueryData<ChatMessage[]>(
-          queryKeys.chat.messages(sessionId),
-          (prev) => (prev ?? []).filter((m) => m.id !== optimisticId)
-        );
-        setStreamText("");
+        if (!complete && !controller.signal.aborted)
+          throw new Error("The response ended early. Please try again.");
+      } catch (error) {
+        if (!controller.signal.aborted)
+          toast.add({
+            title: "Message failed",
+            description:
+              error instanceof Error ? error.message : "Please try again.",
+            type: "error",
+          });
       } finally {
+        clearTimeout(timer);
+        if (!complete) {
+          client.setQueryData<ChatMessage[]>(key, (old) =>
+            old?.filter((m) => m.id !== optimistic.id),
+          );
+          void client.invalidateQueries({ queryKey: key, refetchType: "none" });
+        }
+        active.current = null;
+        setText("");
         setStreaming(false);
       }
     },
-    [sessionId, streaming, queryClient]
+    [id, client],
   );
-
-  const stop = useCallback(() => {
-    abortRef.current?.abort();
-    setStreaming(false);
-  }, []);
-
-  return { send, stop, streaming, streamText };
+  return { streaming, streamText, send, stop };
 }

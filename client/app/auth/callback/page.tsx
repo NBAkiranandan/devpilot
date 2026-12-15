@@ -4,11 +4,11 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { useCurrentUser } from "@/hooks/use-auth";
-import { Spinner } from "@/components/ui/spinner";
+import { Core } from "@/components/icons/devpilot-icon";
 
 export default function AuthCallbackPage() {
   const router = useRouter();
-  const { data: user, isLoading, isError, isFetched } = useCurrentUser();
+  const { data: user, isLoading, isFetched } = useCurrentUser();
 
   useEffect(() => {
     if (!isFetched || isLoading) return;
@@ -19,11 +19,11 @@ export default function AuthCallbackPage() {
     }
 
     router.replace("/login?error=session");
-  }, [user, isLoading, isFetched, isError, router]);
+  }, [user, isLoading, isFetched, router]);
 
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-3">
-      <Spinner className="size-6" />
+      <Core />
       <p className="text-sm text-muted-foreground">Finishing GitHub sign-in…</p>
     </div>
   );

@@ -1,10 +1,16 @@
 "use client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import React from "react";
-
-const QueryProvider = ({ children }: { children: React.ReactNode }) => {
-  const [query, setQuery] = React.useState(() => new QueryClient());
-  return <QueryClientProvider client={query}>{children}</QueryClientProvider>;
-};
-
-export default QueryProvider;
+import { useState } from "react";
+export default function QueryProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const [client] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: { queries: { staleTime: 30000, retry: 1 } },
+      }),
+  );
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+}

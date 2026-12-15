@@ -1,170 +1,141 @@
 "use client";
+import dynamic from "next/dynamic";
+import { memo, useLayoutEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
+import type { Repository, ChatMessage } from "@/lib/api";
+import { Core, DevPilotIcon } from "@/components/icons/devpilot-icon";
+import { CopyButton } from "./copy-button";
 
-import { Bot, Copy, Check, UserRound } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-
-import { ChatMarkdown } from "@/components/chat/chat-markdown";
-import { CitationChips } from "@/components/chat/citation-chips";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Bubble, BubbleContent } from "@/components/ui/bubble";
-import {
-  Message,
-  MessageAvatar,
-  MessageContent,
-  MessageFooter,
-  MessageGroup,
-} from "@/components/ui/message";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Skeleton } from "@/components/ui/skeleton";
-import type { ChatMessage, Repository } from "@/lib/api";
-import { cn } from "@/lib/utils";
-
+const Markdown = dynamic(
+  () => import("./chat-markdown").then((m) => m.ChatMarkdown),
+  { loading: () => <span role="status">Formatting response…</span> },
+);
+const suggestions = [
+  "Explain this repository’s architecture.",
+  "How does authentication work?",
+  "Trace a request through the backend.",
+  "Identify potential bugs using source evidence.",
+  "Explain the database schema.",
+  "Where should a new developer start?",
+];
+const History = memo(function History({
+  messages,
+  repo,
+}: {
+  messages: ChatMessage[];
+  repo: Repository;
+}) {
+  return messages.map((message) => (
+    <Turn key={message.id} message={message} repo={repo} />
+  ));
+});
+const Turn = memo(function Turn({
+  message,
+  repo,
+}: {
+  message: ChatMessage;
+  repo: Repository;
+}) {
+  if (message.role === "USER")
+    return <div className="question">{message.content}</div>;
+  return (
+    <article className="answer">
+      <div className="author">
+        <DevPilotIcon />
+        DevPilot
+        <CopyButton label="Copy response" text={message.content} />
+      </div>
+      <Markdown
+        content={message.content}
+        repo={repo}
+        citations={message.citations}
+      />
+    </article>
+  );
+});
 export function ChatMessages({
   repo,
   messages,
+  streaming,
   streamText,
-  isLoading,
+  onSuggest,
 }: {
   repo: Repository;
   messages: ChatMessage[];
-  streamText?: string;
-  isLoading?: boolean;
+  streaming: boolean;
+  streamText: string;
+  onSuggest: (text: string) => void;
 }) {
-  const bottomRef = useRef<HTMLDivElement>(null);
-  const [copiedIds, setCopiedIds] = useState<Set<string>>(new Set());
-
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, streamText]);
-
-  const copyToClipboard = async (content: string) => {
-    await navigator.clipboard.writeText(content);
-    const tempSet = new Set(copiedIds);
-    tempSet.add(content.slice(0, 20));
-    setCopiedIds(tempSet);
-    setTimeout(() => {
-      const newSet = new Set(copiedIds);
-      newSet.delete(content.slice(0, 20));
-      setCopiedIds(newSet);
-    }, 2000);
-  };
-
-  if (isLoading) {
-    return (
-      <div className="flex flex-1 flex-col gap-4 p-6">
-        <Skeleton className="h-16 w-2/3 rounded-3xl" />
-        <Skeleton className="ml-auto h-12 w-1/2 rounded-3xl" />
-        <Skeleton className="h-24 w-3/4 rounded-3xl" />
-      </div>
-    );
-  }
-
+  const viewport = useRef<HTMLDivElement>(null);
+  const following = useRef(true);
+  const [away, setAway] = useState(false);
+  useLayoutEffect(() => {
+    const el = viewport.current!;
+    const observer = new ResizeObserver(() => {
+      if (following.current) el.scrollTop = el.scrollHeight;
+    });
+    observer.observe(el);
+    observer.observe(el.firstElementChild!);
+    return () => observer.disconnect();
+  }, []);
+  const empty = !messages.length && !streaming;
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto scrollbar-hide hover:scrollbar-thin">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6">
-        {/* Empty State */}
-        {messages.length === 0 && !streamText && (
-          <div className="rounded-2xl border border-dashed bg-muted/30 px-6 py-10 text-center">
-            <div className="mb-4 flex size-12 items-center justify-center rounded-xl bg-primary/10">
-              <Bot className="size-6 text-primary" />
-            </div>
-            <h3 className="font-heading text-lg font-semibold mb-2">
-              Ask anything about this codebase
-            </h3>
-            <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">
-              Type your question and I'll analyze the repository to provide a grounded answer with citations.
-            </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
-              {[
-                "Explain the architecture of this repository.",
-                "Where is authentication implemented?",
-                "How does data flow through this application?",
-                "What are the key backend components?",
-              ].map((suggestion) => (
-                <button
-                  key={suggestion}
-                  className="rounded-lg border border-border bg-card/50 px-4 py-2 text-sm text-left hover:bg-card hover:shadow-sm transition-all duration-150 max-w-xs"
-                  onClick={() => {/* Handle suggestion click */}}
-                >
-                  <p className="text-muted-foreground">{suggestion}</p>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Messages */}
-        <MessageGroup>
-          {messages.map((message) => {
-            const isUser = message.role === "USER";
-            return (
-              <Message key={message.id} align={isUser ? "end" : "start"}>
-                <MessageAvatar>
-                  <Avatar className="size-8">
-                    <AvatarFallback
-                      className={cn(
-                        isUser
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted"
-                      )}
-                    >
-                      {isUser ? (
-                        <UserRound className="size-4" />
-                      ) : (
-                        <Bot className="size-4" />
-                      )}
-                    </AvatarFallback>
-                  </Avatar>
-                </MessageAvatar>
-                <MessageContent>
-                  <Bubble
-                    variant={isUser ? "default" : "muted"}
-                    align={isUser ? "end" : "start"}
-                    className={cn(!isUser && "max-w-full")}
-                  >
-                    <BubbleContent className={cn(!isUser && "w-full max-w-full px-4 py-3")}>
-                      {isUser ? (
-                        <span className="whitespace-pre-wrap">
-                          {message.content}
-                        </span>
-                      ) : (
-                        <ChatMarkdown content={message.content} />
-                      )}
-                    </BubbleContent>
-                  </Bubble>
-                  {!isUser && message.citations?.length > 0 && (
-                    <MessageFooter>
-                      <CitationChips repo={repo} citations={message.citations} />
-                    </MessageFooter>
-                  )}
-                </MessageContent>
-              </Message>
-            );
-          })}
-
-          {/* Streaming Response */}
-          {streamText && (
-            <Message align="start">
-              <MessageAvatar>
-                <Avatar className="size-8">
-                  <AvatarFallback className="bg-muted">
-                    <Bot className="size-4" />
-                  </AvatarFallback>
-                </Avatar>
-              </MessageAvatar>
-              <MessageContent>
-                <Bubble variant="muted" align="start" className="max-w-full">
-                  <BubbleContent className="w-full max-w-full px-4 py-3">
-                    <ChatMarkdown content={streamText} isStreaming />
-                    <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-foreground/50 align-middle" />
-                  </BubbleContent>
-                </Bubble>
-              </MessageContent>
-            </Message>
+    <div className="thread">
+      <div
+        className="scroll"
+        ref={viewport}
+        role="region"
+        aria-label="Conversation"
+        tabIndex={0}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          following.current =
+            el.scrollHeight - el.scrollTop - el.clientHeight < 70;
+          setAway(!following.current);
+        }}
+      >
+        <div className={"column " + (empty ? "welcome" : "turns")}>
+          {empty ? (
+            <>
+              <Core />
+              <h2>Explore {repo.name}</h2>
+              <p>Ask a question or start with a suggestion.</p>
+              <div className="prompts">
+                {suggestions.map((q) => (
+                  <button key={q} onClick={() => onSuggest(q)}>
+                    {q}
+                    <ArrowUpRight />
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <History repo={repo} messages={messages} />
           )}
-        </MessageGroup>
-        <div ref={bottomRef} />
+          {streaming && (
+            <article className="answer">
+              <div className="author" role="status">
+                <DevPilotIcon className="thinking" />
+                Generating…
+              </div>
+              {streamText && <Markdown content={streamText} isStreaming />}
+            </article>
+          )}
+        </div>
       </div>
+      {away && (
+        <button
+          className="btn jump"
+          onClick={() => {
+            following.current = true;
+            viewport.current!.scrollTop = viewport.current!.scrollHeight;
+            setAway(false);
+          }}
+        >
+          <ArrowDown />
+          Latest
+        </button>
+      )}
     </div>
   );
 }

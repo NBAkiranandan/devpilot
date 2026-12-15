@@ -69,10 +69,7 @@ export class ApiError extends Error {
 }
 
 export function getApiBaseUrl() {
-  return (
-    process.env.NEXT_PUBLIC_API_BASE_URL ||
-    "http://localhost:8081"
-  );
+  return process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8081";
 }
 
 export function getGithubLoginUrl() {
@@ -90,7 +87,7 @@ async function parseError(res: Response): Promise<string> {
 
 export async function apiFetch<T>(
   path: string,
-  init?: RequestInit
+  init?: RequestInit,
 ): Promise<T> {
   const res = await fetch(`${getApiBaseUrl()}${path}`, {
     ...init,
@@ -122,11 +119,11 @@ export const api = {
     }),
 
   // Repositories
-  listRepos: (refresh = true) =>
-    apiFetch<Repository[]>(`/api/repos?refresh=${refresh}`),
+  listRepos: (refresh = true, signal?: AbortSignal) =>
+    apiFetch<Repository[]>(`/api/repos?refresh=${refresh}`, { signal }),
 
-  getRepo: (id: string) =>
-    apiFetch<Repository>(`/api/repos/${id}`),
+  getRepo: (id: string, signal?: AbortSignal) =>
+    apiFetch<Repository>(`/api/repos/${id}`, { signal }),
 
   startIndex: (id: string) =>
     apiFetch<Repository>(`/api/repos/${id}/index`, {
@@ -143,11 +140,12 @@ export const api = {
       body: JSON.stringify({ repositoryId, title }),
     }),
 
-  listSessions: (repositoryId: string) =>
+  listSessions: (repositoryId: string, signal?: AbortSignal) =>
     apiFetch<ChatSession[]>(
-      `/api/chat/sessions?repositoryId=${encodeURIComponent(repositoryId)}`
+      `/api/chat/sessions?repositoryId=${encodeURIComponent(repositoryId)}`,
+      { signal },
     ),
 
-  getMessages: (sessionId: string) =>
-    apiFetch<ChatMessage[]>(`/api/chat/sessions/${sessionId}`),
+  getMessages: (sessionId: string, signal?: AbortSignal) =>
+    apiFetch<ChatMessage[]>(`/api/chat/sessions/${sessionId}`, { signal }),
 };

@@ -15,7 +15,7 @@ function ChatContent({
 
   return (
     <RequireAuth>
-      <ChatView repoId={repoId} />
+      <ChatView key={repoId} repoId={repoId} />
     </RequireAuth>
   );
 }

@@ -1,12 +1,8 @@
 "use client";
-
-import { ExternalLink, Copy, Check } from "lucide-react";
 import { useState } from "react";
-
-import { Badge } from "@/components/ui/badge";
+import { FileCode2, ExternalLink, ChevronDown } from "lucide-react";
 import type { Citation, Repository } from "@/lib/api";
-import { cn } from "@/lib/utils";
-
+import { CopyButton } from "./copy-button";
 export function citationHref(repo: Repository, citation: Citation) {
   const line =
     citation.startLine != null
@@ -26,56 +22,56 @@ export function CitationChips({
   repo: Repository;
   citations: Citation[];
 }) {
-  const [copied, setCopied] = useState(false);
-
+  const [all, setAll] = useState(false);
   if (!citations.length) return null;
-
-  const copyAll = async () => {
-    const links = citations.map(c => citationHref(repo, c)).join("\n");
-    await navigator.clipboard.writeText(links);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
   return (
-    <div className="space-y-3 pt-2">
-      <div className="flex flex-wrap gap-2">
-        {citations.map((citation, index) => (
-          <Badge
-            key={`${citation.filePath}-${index}`}
-            variant="outline"
-            className="max-w-full gap-2 font-normal text-xs hover:bg-muted transition-colors"
-            render={
-              <a
-                href={citationHref(repo, citation)}
-                target="_blank"
-                rel="noreferrer noreferrer"
-                className="flex items-center gap-2"
-              />
-            }
-          >
-            <span className="truncate max-w-[180px] sm:max-w-[200px] block">
-              {citation.filePath}
-              {citation.startLine != null ? `:${citation.startLine}${citation.endLine && citation.endLine !== citation.startLine ? `-${citation.endLine}` : ''}` : ''}
-            </span>
-            <ExternalLink className="size-3 opacity-60" />
-          </Badge>
-        ))}
+    <section className="sources" aria-label="Sources">
+      <div className="source-head">
+        Sources · {citations.length}
+        <CopyButton
+          label="Copy all links"
+          text={citations.map((c) => citationHref(repo, c)).join("\n")}
+        />
       </div>
-
-      <div className="flex items-center gap-2">
-        <button
-          onClick={copyAll}
-          className="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
+      {(all ? citations : citations.slice(0, 2)).map((c, i) => (
+        <a
+          key={i}
+          href={citationHref(repo, c)}
+          target="_blank"
+          rel="noreferrer"
+          title={c.filePath}
         >
-          {copied ? (
-            <Check className="size-3" />
-          ) : (
-            <Copy className="size-3" />
+          <FileCode2 />
+          <span>
+            <strong>{c.filePath.split("/").pop()}</strong>
+            <small>{c.filePath}</small>
+          </span>
+          {c.startLine != null && (
+            <code>
+              L{c.startLine}
+              {c.endLine != null && c.endLine !== c.startLine
+                ? "–" + c.endLine
+                : ""}
+            </code>
           )}
-          {copied ? "Copied!" : "Copy all links"}
+          <ExternalLink />
+        </a>
+      ))}
+      {citations.length > 2 && (
+        <button
+          className="quiet"
+          aria-expanded={all}
+          onClick={() => setAll(!all)}
+        >
+          <ChevronDown />
+          {all
+            ? "Show fewer"
+            : citations.length -
+              2 +
+              " more source" +
+              (citations.length > 3 ? "s" : "")}
         </button>
-      </div>
-    </div>
+      )}
+    </section>
   );
 }

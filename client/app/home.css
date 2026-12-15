@@ -1,0 +1,352 @@
+.wrap {
+  width: min(1200px, 90%);
+  margin: auto;
+}
+.landing,
+.auth {
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 42% 480px at 76% 320px, var(--wash), transparent),
+    radial-gradient(ellipse 32% 380px at 89% 420px, var(--danger), transparent);
+}
+.landing header {
+  border-bottom: 1px solid var(--border);
+}
+.wrap:is(nav, footer),
+.links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  height: 78px;
+}
+.links,
+footer {
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.links a:hover {
+  color: var(--bright);
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  min-height: clamp(560px, 47vw, 700px);
+  padding: 48px 0;
+}
+.pitch {
+  position: relative;
+  z-index: 1;
+  animation: enter 0.7s ease-out;
+}
+.pitch .tag i {
+  width: 22px;
+  height: 2px;
+  background: var(--signal);
+}
+.pitch h1 {
+  font-size: clamp(42px, 4.25vw, 62px);
+  letter-spacing: -0.063em;
+  line-height: 1.09;
+  margin: 23px 0;
+  font-weight: 610;
+}
+.pitch em {
+  font-style: normal;
+  color: var(--bright);
+  background: linear-gradient(110deg, var(--bright), var(--primary));
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.pitch p,
+.auth p,
+.stages p,
+.demo p {
+  color: var(--muted-foreground);
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+.pitch p {
+  max-width: 490px;
+  font-size: clamp(16px, 1.25vw, 18px);
+}
+.pitch .row {
+  margin-top: 32px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pitch .btn,
+.auth .btn {
+  height: 48px;
+  padding: 0 21px;
+  font-size: 15px;
+}
+.map {
+  perspective: 920px;
+  width: 110%;
+  margin-left: -4%;
+  aspect-ratio: 660/560;
+}
+.map > svg {
+  width: 100%;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.48s var(--ease);
+}
+.packet {
+  stroke-dasharray: 6 94;
+  animation: transmit 4s linear infinite;
+}
+@keyframes transmit {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes float-node {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+.node,
+.chip {
+  animation: float-node 6s ease-in-out infinite;
+}
+.chip {
+  filter: drop-shadow(0 16px 18px var(--shadow));
+}
+.speck {
+  animation: pulse 3s ease-in-out infinite;
+}
+.map:is(.paused, .hidden-tab) * {
+  animation-play-state: paused;
+}
+#workflow,
+#preview {
+  border-top: 1px solid var(--border);
+  padding: 54px 0 68px;
+}
+.stages {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4%;
+  margin-top: 30px;
+}
+.stages article + article {
+  border-left: 1px solid var(--border);
+  padding-left: 12%;
+}
+.stages .row {
+  font: 12px var(--mono);
+  color: var(--muted-foreground);
+  justify-content: space-between;
+  width: 100%;
+}
+.stages svg {
+  color: var(--bright);
+  height: 24px;
+  width: 24px;
+}
+.stages h2 {
+  margin: 16px 0 10px;
+}
+#preview h2 {
+  font-size: clamp(30px, 4vw, 46px);
+  margin: 14px 0 32px;
+}
+.demo {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.demo > div {
+  padding: 30px 18px;
+}
+.demo span {
+  margin: 0 12px 22px;
+  font-family: var(--mono);
+}
+.demo button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: 8px;
+  padding: 13px;
+  border-radius: 8px;
+  color: var(--muted-foreground);
+}
+.demo button:hover,
+.demo button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--bright);
+}
+.demo article {
+  padding: 5%;
+  background: var(--background);
+  min-height: 314px;
+}
+.demo article div {
+  padding: 10px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px 16px 5px 16px;
+  width: fit-content;
+  margin: 0 0 30px auto;
+}
+.demo strong svg,
+.demo summary {
+  color: var(--bright);
+}
+.demo p {
+  margin: 10px 0 20px;
+  color: var(--foreground);
+  font-size: 16px;
+}
+.demo summary {
+  font: 13px var(--mono);
+}
+.demo summary svg {
+  display: inline;
+  margin-right: 6px;
+}
+.demo code {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px;
+}
+footer.wrap {
+  border-top: 1px solid var(--border);
+  height: 98px;
+}
+.auth {
+  background:
+    radial-gradient(ellipse 38% 55% at 38% 36%, var(--wash), transparent),
+    radial-gradient(ellipse 35% 50% at 66% 68%, var(--danger), transparent);
+}
+.auth nav {
+  position: absolute;
+  top: 0;
+}
+.auth > div {
+  margin: 72px auto 20px;
+  max-width: 428px;
+  padding: 44px 32px;
+  border-radius: 23px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 96px var(--shadow);
+}
+.auth .core {
+  margin: 0 auto 26px;
+  width: 100px;
+}
+.auth p {
+  margin: 15px 0 26px;
+  font-size: 15px;
+}
+.auth .failure {
+  color: var(--destructive);
+}
+.auth .btn {
+  width: 100%;
+  margin-bottom: 18px;
+}
+@supports (animation-timeline: view()) {
+  .stages article,
+  .demo {
+    animation: enter ease-out both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
+  }
+  .stages article:nth-child(2) {
+    animation-range: entry 8% entry 65%;
+  }
+  .stages article:nth-child(3) {
+    animation-range: entry 16% entry 75%;
+  }
+}
+@media (max-width: 960px) {
+  .hero {
+    grid-template-columns: 55% 45%;
+    min-height: 500px;
+  }
+  .pitch h1 {
+    font-size: 4.8vw;
+  }
+  .pitch .btn {
+    padding: 0 14px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .links,
+  footer span:not(.brand) {
+    display: none;
+  }
+  .hero,
+  .stages,
+  .demo {
+    display: block;
+  }
+  .hero {
+    padding: 58px 0 12px;
+    text-align: center;
+  }
+  .pitch h1 {
+    font-size: 8.7vw;
+    margin: 16px 0;
+  }
+  .pitch p {
+    margin: auto;
+    font-size: 15px;
+  }
+  .pitch .row {
+    margin-top: 24px;
+    justify-content: center;
+    gap: 8px;
+  }
+  .pitch .btn {
+    font-size: 13px;
+    padding: 0 11px;
+    height: 44px;
+  }
+  .map {
+    max-width: 540px;
+    margin: 22px auto 0;
+    width: 100%;
+  }
+  .map .speck,
+  .map .node {
+    animation: none;
+  }
+  .stages article + article {
+    border: none;
+    padding: 28px 0 0;
+  }
+  .wrap:is(nav, footer) {
+    height: 68px;
+    gap: 4px;
+  }
+  .demo > div {
+    padding: 18px;
+  }
+  .demo span {
+    margin-bottom: 8px;
+  }
+  .demo button {
+    padding: 9px;
+  }
+  .auth > div {
+    padding: 36px 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map > svg {
+    transform: none;
+  }
+}

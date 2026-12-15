@@ -165,3 +165,34 @@
   display: block;
   width: 100%;
 }
+.chat-markdown {
+  font-size: inherit;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.chat-markdown [data-streamdown="code-block"] {
+  background: var(--surface);
+  border-color: var(--border);
+  max-width: 100%;
+  font-size: 13px;
+}
+.chat-markdown [data-streamdown="code-block"] pre {
+  max-width: 100%;
+  white-space: pre;
+  overflow-x: auto;
+  overflow-wrap: normal;
+}
+.chat-markdown [data-streamdown="inline-code"] {
+  color: var(--bright);
+  background: var(--accent);
+}
+.chat-markdown [data-streamdown="table-wrapper"] {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.chat-markdown [data-streamdown="heading-1"] {
+  font-size: 1.48em;
+}
+.chat-markdown [data-streamdown="heading-2"] {
+  font-size: 1.28em;
+}

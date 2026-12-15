@@ -1,0 +1,429 @@
+.workspace header {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.bar,
+.workspace main {
+  width: min(1280px, 92%);
+  margin: auto;
+}
+.bar,
+.bar nav,
+.bar nav a,
+.section-heading,
+.filters,
+.repo-name,
+.actions,
+.repo-meta,
+.repo-meta span,
+.switcher {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bar,
+.section-heading {
+  justify-content: space-between;
+  gap: 14px;
+}
+.bar nav a {
+  height: 68px;
+  padding: 0 14px;
+  color: var(--muted-foreground);
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+}
+.bar nav a:hover,
+.bar nav [aria-current] {
+  color: var(--bright);
+  border-color: var(--primary);
+}
+.account,
+.file-symbol {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  height: 34px;
+  width: 34px;
+  flex: none;
+  color: var(--bright);
+  background: var(--accent);
+  font: 600 13px var(--mono);
+}
+.workspace main {
+  padding: 36px 0 60px;
+}
+.section-heading {
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.workspace p:not(.tag) {
+  color: var(--muted-foreground);
+}
+.section-heading p {
+  margin: 5px 0;
+}
+.filters {
+  margin-bottom: 20px;
+}
+.search,
+.filters select,
+.switcher {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  height: 41px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 9px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.search {
+  min-width: 0;
+  flex: 1;
+}
+.search:focus-within {
+  border-color: var(--primary);
+}
+.search input {
+  outline: none;
+  width: 100%;
+  min-width: 0;
+  color: var(--foreground);
+}
+.switcher {
+  padding: 3px;
+  gap: 3px;
+}
+.switcher .tool {
+  width: 33px;
+  height: 33px;
+  border-radius: 7px;
+}
+.switcher [aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--bright);
+}
+.repo-grid,
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.repo,
+.metrics article,
+.health,
+.settings section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 18px;
+}
+.repo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  transition:
+    transform var(--move) var(--ease),
+    border-color var(--fast);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 162px;
+}
+.repo:hover {
+  border-color: var(--bronze);
+}
+@media (hover: hover) {
+  .repo-grid .repo:hover {
+    transform: perspective(750px) translateY(-2px) rotateX(1deg);
+  }
+}
+.file-symbol {
+  border-radius: 10px;
+  width: 37px;
+  height: 37px;
+}
+.repo-name small,
+.repo h3,
+.repo-copy p,
+.repo-meta span {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.repo-copy,
+.repo-meta {
+  grid-column: 1/-1;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.repo-copy {
+  display: grid;
+  align-items: center;
+  min-height: 24px;
+}
+.repo-meta {
+  gap: 16px;
+  margin-bottom: 4px;
+  font: 12px var(--mono);
+}
+.repo-meta svg {
+  display: inline;
+  width: 14px;
+  margin-right: 5px;
+  color: var(--bronze);
+}
+.actions {
+  justify-self: end;
+  gap: 5px;
+}
+.actions .btn {
+  height: 34px;
+  padding: 0 13px;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 12px var(--mono);
+  color: var(--state);
+  white-space: nowrap;
+  transition: color var(--move);
+}
+[data-status="PENDING"] {
+  --state: var(--muted-foreground);
+}
+[data-status="READY"] {
+  --state: var(--success);
+}
+[data-status="FAILED"] {
+  --state: var(--destructive);
+}
+[data-status="INDEXING"] {
+  --state: var(--bright);
+}
+.status i,
+.meter i {
+  background: var(--state);
+}
+.status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+[data-status="INDEXING"] i,
+.meter i[data-status="INDEXING"] {
+  background: var(--signal);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.repo-list {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.repo-list .repo {
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  padding: 11px 16px;
+  contain-intrinsic-size: auto 50px;
+}
+.repo-list .repo:hover {
+  background: var(--card);
+}
+@media (min-width: 900px) {
+  .repo-list .repo {
+    grid-template-columns: minmax(0, 1fr) 115px minmax(0, 1fr) 112px 144px;
+  }
+  .repo-list .repo-copy {
+    display: none;
+  }
+  .repo-list .repo-copy:has(.index-progress, details) {
+    display: block;
+    grid-row: 2;
+  }
+  .repo-list .repo-meta {
+    grid-column: auto;
+    margin: 0;
+  }
+}
+.metrics {
+  grid-template-columns: repeat(4, 1fr);
+}
+.metrics article {
+  animation: enter var(--enter) backwards;
+}
+.metrics .row {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.metrics svg {
+  color: var(--primary);
+}
+.metrics strong {
+  display: block;
+  font-size: 30px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.health {
+  margin: 16px 0 30px;
+}
+.meter {
+  display: flex;
+  border-radius: 8px;
+  height: 7px;
+  background: var(--card);
+  margin: 18px 0;
+  overflow: hidden;
+}
+.meter i {
+  transition: width var(--move);
+}
+.health .row,
+.settings .row {
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.health .row div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.workspace main > h2,
+.settings h2 {
+  margin-bottom: 16px;
+}
+.settings {
+  max-width: 800px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.settings section,
+.settings .row {
+  margin-top: 18px;
+}
+.settings section {
+  padding: 24px;
+}
+.settings .row {
+  margin-bottom: 16px;
+  gap: 10px;
+}
+.blank {
+  padding: 70px 18px;
+  text-align: center;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+}
+.blank svg {
+  margin: 0 auto 16px;
+  width: 34px;
+  height: 34px;
+  color: var(--bright);
+}
+.blank h2 {
+  margin-bottom: 16px;
+}
+@media (max-width: 1080px) {
+  .repo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 860px) {
+  .bar {
+    flex-wrap: wrap;
+    padding-top: 13px;
+    gap: 8px;
+  }
+  .bar nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    gap: 0;
+  }
+  .bar nav a {
+    font-size: 13px;
+    height: 44px;
+    padding: 0 3%;
+    gap: 5px;
+  }
+  .metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .filters {
+    flex-wrap: wrap;
+  }
+  .filters .search {
+    flex-basis: 100%;
+  }
+  .filters select {
+    flex: 1;
+    min-width: 0;
+    padding: 0 7px;
+  }
+  .workspace main {
+    padding-top: 22px;
+  }
+}
+@media (max-width: 680px) {
+  .repo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .section-heading .btn {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .section-heading p {
+    font-size: 12px;
+  }
+  .metrics article,
+  .settings section {
+    padding: 14px;
+  }
+  .settings .btn {
+    padding: 0 10px;
+  }
+  .health .row {
+    gap: 12px;
+  }
+  .bar nav a {
+    padding: 0 2%;
+  }
+}
+.recent {
+  margin-top: 28px;
+}
+.recent .section-heading {
+  margin-bottom: 10px;
+}
+.recent select {
+  max-width: 100%;
+  border-radius: 8px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.recent a:not(.btn) {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--border);
+}
+.recent strong {
+  font-weight: 500;
+}
+.recent a:hover,
+.recent svg {
+  color: var(--bright);
+}
+.recent small {
+  margin-left: auto;
+}
