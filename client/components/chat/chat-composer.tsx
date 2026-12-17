@@ -1,11 +1,15 @@
 "use client";
 import { memo, useState, useLayoutEffect, useRef } from "react";
-import { ArrowUp, Square } from "lucide-react";
+import { ArrowUp, Square, Terminal } from "lucide-react";
 export const ChatComposer = memo(function ChatComposer({
+  preserveDraft = false,
+  busy = false,
   streaming,
   onSend,
   onStop,
 }: {
+  preserveDraft?: boolean;
+  busy?: boolean;
   streaming: boolean;
   onSend: (text: string) => Promise<void>;
   onStop: () => void;
@@ -32,15 +36,17 @@ export const ChatComposer = memo(function ChatComposer({
     return () => observer.disconnect();
   }, [value]);
   function submit() {
-    if (streaming || !value.trim()) return;
+    if (busy || streaming || !value.trim()) return;
     void onSend(value.trim());
-    setValue("");
+    if (!preserveDraft) setValue("");
     field.current?.focus();
   }
   return (
     <div className="compose-wrap column">
       <div className="composer">
+        <Terminal />
         <textarea
+          disabled={busy}
           ref={field}
           rows={1}
           value={value}
@@ -63,6 +69,7 @@ export const ChatComposer = memo(function ChatComposer({
         {streaming ? (
           <button
             className="stop"
+            title="Stop generating"
             aria-label="Stop generating"
             onClick={onStop}
           >
@@ -70,14 +77,16 @@ export const ChatComposer = memo(function ChatComposer({
           </button>
         ) : (
           <button
+            title="Send message"
             aria-label="Send message"
-            disabled={!value.trim()}
+            disabled={busy || !value.trim()}
             onClick={submit}
           >
             <ArrowUp />
           </button>
         )}
       </div>
+      <small>Enter to send · Shift + Enter for a new line</small>
     </div>
   );
 });

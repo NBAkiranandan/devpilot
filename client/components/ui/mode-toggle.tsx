@@ -7,6 +7,7 @@ export function ModeToggle() {
     <button
       className="tool"
       aria-label="Toggle theme"
+      title="Toggle theme"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
       <Moon className="dark:hidden" />

@@ -1,59 +1,16 @@
 import {
-  FolderGit2,
-  LayoutGrid,
-  Settings,
-  type LucideIcon,
+  PanelsTopLeft,
+  BookMarked,
+  MessagesSquare,
+  Settings2,
 } from "lucide-react";
-
-export type DashboardNavItem = {
-  title: string;
-  href: string;
-  icon: LucideIcon;
-  exact?: boolean;
-};
-
-export type DashboardNavGroup = {
-  label: string;
-  items: DashboardNavItem[];
-};
-
-export const dashboardNavGroups: DashboardNavGroup[] = [
+export const navigation = [
+  { title: "Overview", href: "/dashboard/overview", icon: PanelsTopLeft },
+  { title: "Repositories", href: "/dashboard", icon: BookMarked },
   {
-    label: "Workspace",
-    items: [
-      {
-        title: "Overview",
-        href: "/dashboard/overview",
-        icon: LayoutGrid,
-      },
-      {
-        title: "Repositories",
-        href: "/dashboard",
-        icon: FolderGit2,
-        exact: true,
-      },
-    ],
+    title: "Conversations",
+    href: "/dashboard/conversations",
+    icon: MessagesSquare,
   },
-  {
-    label: "Account",
-    items: [
-      {
-        title: "Settings",
-        href: "/dashboard/settings",
-        icon: Settings,
-      },
-    ],
-  },
+  { title: "Settings", href: "/dashboard/settings", icon: Settings2 },
 ];
-
-export function isDashboardNavActive(
-  pathname: string,
-  href: string,
-  exact = false
-) {
-  if (exact) {
-    return pathname === href;
-  }
-
-  return pathname === href || pathname.startsWith(`${href}/`);
-}

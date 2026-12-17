@@ -1,4 +1,9 @@
-import { getApiBaseUrl, ApiError, type ChatMessage } from "@/lib/api";
+import {
+  checkSession,
+  getApiBaseUrl,
+  ApiError,
+  type ChatMessage,
+} from "@/lib/api";
 
 export type StreamChatHandlers = {
   onUserMessage?: (message: ChatMessage) => void;
@@ -12,7 +17,7 @@ export type StreamChatHandlers = {
 export async function streamChatMessage(
   sessionId: string,
   content: string,
-  handlers: StreamChatHandlers = {}
+  handlers: StreamChatHandlers = {},
 ): Promise<void> {
   const res = await fetch(
     `${getApiBaseUrl()}/api/chat/sessions/${sessionId}/messages`,
@@ -22,9 +27,10 @@ export async function streamChatMessage(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ content }),
       signal: handlers.signal,
-    }
+    },
   );
 
+  checkSession(res);
   if (!res.ok) {
     let message = res.statusText;
     try {
@@ -49,13 +55,13 @@ export async function streamChatMessage(
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
-    const parts = buffer.split("\n\n");
+    const parts = buffer.split(/\r?\n\r?\n/);
     buffer = parts.pop() ?? "";
 
     for (const part of parts) {
       if (!part.trim()) continue;
 
-      const lines = part.split("\n");
+      const lines = part.split(/\r?\n/);
       let event = "message";
       const dataLines: string[] = [];
 
@@ -63,7 +69,7 @@ export async function streamChatMessage(
         if (line.startsWith("event:")) {
           event = line.slice(6).trim();
         } else if (line.startsWith("data:")) {
-          dataLines.push(line.slice(5).trimStart());
+          dataLines.push(line.slice(5).replace(/^ /, ""));
         }
       }
 
@@ -72,17 +78,24 @@ export async function streamChatMessage(
 
       try {
         if (event === "token") {
-          handlers.onToken?.(JSON.parse(data) as string);
+          // Spring may emit a raw string or a JSON-encoded token.
+          let token = data;
+          if (data.startsWith('"') && data.endsWith('"')) {
+            try {
+              token = JSON.parse(data);
+            } catch {
+              /* Raw quote fragment */
+            }
+          }
+          handlers.onToken?.(token);
         } else if (event === "user_message") {
           handlers.onUserMessage?.(JSON.parse(data) as ChatMessage);
         } else if (event === "assistant_message") {
           handlers.onAssistantMessage?.(JSON.parse(data) as ChatMessage);
-        } else if (event === "done") {
-          handlers.onDone?.();
         }
       } catch (err) {
         handlers.onError?.(
-          err instanceof Error ? err : new Error("Failed to parse SSE event")
+          err instanceof Error ? err : new Error("Failed to parse SSE event"),
         );
       }
     }

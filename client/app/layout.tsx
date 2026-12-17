@@ -4,10 +4,14 @@ import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 export const metadata: Metadata = {
-  title: "DevPilot — Intelligence for every line of code.",
+  title: "DevPilot Intelligence · Repository workspace",
   description:
     "Explore GitHub repositories with contextual AI conversations and citations linked to the source.",
-  icons: { apple: "/branding/apple-icon.png" },
+  openGraph: {
+    title: "DevPilot Intelligence",
+    description:
+      "Ask questions about your GitHub repositories and follow citations back to the code.",
+  },
 };
 export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 export default function RootLayout({

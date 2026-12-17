@@ -85,6 +85,11 @@ async function parseError(res: Response): Promise<string> {
   }
 }
 
+export function checkSession(response: Response) {
+  if (response.status === 401 && typeof window !== "undefined")
+    window.dispatchEvent(new Event("devpilot:expired"));
+}
+
 export async function apiFetch<T>(
   path: string,
   init?: RequestInit,
@@ -98,6 +103,7 @@ export async function apiFetch<T>(
     },
   });
 
+  if (path !== "/api/auth/me") checkSession(res);
   if (!res.ok) {
     throw new ApiError(res.status, await parseError(res));
   }

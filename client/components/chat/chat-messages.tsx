@@ -1,7 +1,16 @@
 "use client";
 import dynamic from "next/dynamic";
 import { memo, useLayoutEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Workflow,
+  ShieldCheck,
+  Database,
+  ScanSearch,
+  Compass,
+  Route,
+} from "lucide-react";
 import type { Repository, ChatMessage } from "@/lib/api";
 import { Core, DevPilotIcon } from "@/components/icons/devpilot-icon";
 import { CopyButton } from "./copy-button";
@@ -11,13 +20,13 @@ const Markdown = dynamic(
   { loading: () => <span role="status">Formatting response…</span> },
 );
 const suggestions = [
-  "Explain this repository’s architecture.",
-  "How does authentication work?",
-  "Trace a request through the backend.",
-  "Identify potential bugs using source evidence.",
-  "Explain the database schema.",
-  "Where should a new developer start?",
-];
+  [Workflow, "Explain the architecture"],
+  [ShieldCheck, "How does authentication work?"],
+  [Route, "Trace a request through the code"],
+  [ScanSearch, "Review code quality with citations"],
+  [Database, "Explain the database schema"],
+  [Compass, "Where should I start reading?"],
+] as const;
 const History = memo(function History({
   messages,
   repo,
@@ -58,12 +67,14 @@ export function ChatMessages({
   messages,
   streaming,
   streamText,
+  busy = false,
   onSuggest,
 }: {
   repo: Repository;
   messages: ChatMessage[];
   streaming: boolean;
   streamText: string;
+  busy?: boolean;
   onSuggest: (text: string) => void;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
@@ -98,11 +109,18 @@ export function ChatMessages({
           {empty ? (
             <>
               <Core />
-              <h2>Explore {repo.name}</h2>
-              <p>Ask a question or start with a suggestion.</p>
+              <h2>
+                Explore <span>{repo.name}</span>
+              </h2>
+              <p>
+                Ask about {repo.language || "the code"} on {repo.defaultBranch}.
+                DevPilot retrieves relevant sections of the index and links back
+                to source files.
+              </p>
               <div className="prompts">
-                {suggestions.map((q) => (
-                  <button key={q} onClick={() => onSuggest(q)}>
+                {suggestions.map(([Icon, q]) => (
+                  <button key={q} disabled={busy} onClick={() => onSuggest(q)}>
+                    <Icon />
                     {q}
                     <ArrowUpRight />
                   </button>
@@ -116,7 +134,7 @@ export function ChatMessages({
             <article className="answer">
               <div className="author" role="status">
                 <DevPilotIcon className="thinking" />
-                Generating…
+                {streamText ? "Generating response…" : "Preparing response…"}
               </div>
               {streamText && <Markdown content={streamText} isStreaming />}
             </article>

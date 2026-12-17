@@ -50,7 +50,10 @@ export function useStartIndexing() {
   return useMutation({
     mutationFn: api.startIndex,
     onSuccess: async (repo) => {
-      await client.cancelQueries({ queryKey: keys.all });
+      await Promise.all([
+        client.cancelQueries({ queryKey: keys.list() }),
+        client.cancelQueries({ queryKey: keys.detail(repo.id) }),
+      ]);
       client.setQueryData(keys.detail(repo.id), repo);
       client.setQueryData<Repository[]>(keys.list(), (prev) =>
         prev?.map((r) => (r.id === repo.id ? repo : r)),

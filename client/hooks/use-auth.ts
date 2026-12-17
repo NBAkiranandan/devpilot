@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
+import { toast } from "@/components/ui/toast";
 import { api } from "@/lib/api";
 import { queryKeys } from "@/lib/query-keys";
 
@@ -41,10 +42,13 @@ export function useLogout() {
 
   return useMutation({
     mutationFn: () => api.logout(),
-    onSettled: async () => {
+    onError: () =>
+      toast.add({ title: "Sign-out failed. Try again.", type: "error" }),
+    onSuccess: () => {
       setAuthCookie(false);
       queryClient.setQueryData(queryKeys.auth.me(), null);
-      await queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
+      queryClient.removeQueries({ queryKey: queryKeys.repos.all });
+      queryClient.removeQueries({ queryKey: queryKeys.chat.all });
       router.replace("/login");
     },
   });

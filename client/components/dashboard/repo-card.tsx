@@ -1,119 +1,131 @@
 "use client";
-import Link from "next/link";
 import { memo } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
-  GitBranch,
   Globe,
   Lock,
-  ArrowUpRight,
-  MessageSquare,
-  CodeXml,
+  ExternalLink,
+  GitBranch,
   Layers,
   RotateCcw,
+  MessagesSquare,
+  BookMarked,
 } from "lucide-react";
-import { IndexStatusBadge } from "./repo-status";
-import { useStartIndexing } from "@/hooks/use-repos";
-import { IndexProgress } from "@/components/dashboard/index-progress";
+import { Actions, Action } from "@/components/ui/workspace-controls";
 import type { Repository } from "@/lib/api";
-export const RepoCard = memo(function RepoCard({ repo }: { repo: Repository }) {
+import { useStartIndexing } from "@/hooks/use-repos";
+import { IndexProgress } from "./index-progress";
+import { IndexStatusBadge } from "./repo-status";
+const colors: Record<string, string> = {
+  TypeScript: "#5ba5ce",
+  JavaScript: "#ebc956",
+  Java: "#d98957",
+  HTML: "#ee7752",
+  Python: "#69b9a9",
+  Go: "#54cbd1",
+  Rust: "#c5977d",
+  CSS: "#cf8097",
+};
+export function Language({ name }: { name: string | null }) {
+  return (
+    <span className="language">
+      <i
+        style={{ background: colors[name ?? ""] ?? "var(--muted-foreground)" }}
+      />
+      {name || "Unknown"}
+    </span>
+  );
+}
+export const RepoCard = memo(function RepoCard({
+  repo: r,
+}: {
+  repo: Repository;
+}) {
   const index = useStartIndexing(),
-    router = useRouter();
-  const active = repo.indexStatus === "INDEXING",
-    ready = repo.indexStatus === "READY",
-    failed = repo.indexStatus === "FAILED";
-  const href = "/chat/" + repo.id;
+    start = () => index.mutate(r.id),
+    ready = r.indexStatus === "READY",
+    failed = r.indexStatus === "FAILED",
+    active = r.indexStatus === "INDEXING",
+    href = "/chat/" + r.id;
   return (
     <article className="repo">
       <div className="repo-name">
-        <span className="file-symbol">
-          {repo.isPrivate ? (
-            <Lock aria-label="Private" />
-          ) : (
-            <Globe aria-label="Public" />
-          )}
+        <span className="book">
+          <BookMarked />
         </span>
-        <div className="min-w-0">
-          <small>{repo.owner}</small>
-          <h3 title={repo.name}>{repo.name}</h3>
+        <div>
+          <h3 title={r.fullName}>{r.name}</h3>
+          <small>{r.owner}</small>
         </div>
       </div>
-      <IndexStatusBadge status={repo.indexStatus} />
+      <span className="access">
+        {r.isPrivate ? <Lock /> : <Globe />}
+        {r.isPrivate ? "Private" : "Public"}
+      </span>
+      <Actions label={"Actions for " + r.name}>
+        {r.htmlUrl && (
+          <Action
+            render={<a href={r.htmlUrl} target="_blank" rel="noreferrer" />}
+          >
+            <ExternalLink />
+            Open on GitHub
+          </Action>
+        )}
+        {ready || failed ? (
+          <Action disabled={index.isPending} onClick={start}>
+            <RotateCcw />
+            Re-index repository
+          </Action>
+        ) : (
+          <Action render={<Link href={href} />}>
+            <Layers />
+            Indexing details
+          </Action>
+        )}
+      </Actions>
       <div className="repo-copy">
-        {failed ? (
-          <details>
-            <summary className="failure">Indexing failed</summary>
-            {repo.errorMessage || "Retry indexing to continue."}
-          </details>
-        ) : active ? (
+        {active ? (
           <>
             <span role="status">
-              {repo.filesTotal > 0
-                ? repo.filesProcessed + " / " + repo.filesTotal + " files"
+              {r.filesTotal
+                ? r.filesProcessed + " / " + r.filesTotal + " files"
                 : "Preparing files…"}
             </span>
-            <IndexProgress repo={repo} />
+            <IndexProgress repo={r} />
           </>
+        ) : failed ? (
+          <details>
+            <summary className="failure">View indexing error</summary>
+            {r.errorMessage || "Unable to index repository."}
+          </details>
         ) : (
-          <p title={repo.description ?? undefined}>
-            {repo.description || repo.fullName}
+          <p title={r.description ?? undefined}>
+            {r.description || "No description provided."}
           </p>
         )}
       </div>
-      <div className="repo-meta">
-        <span>
-          <CodeXml />
-          {repo.language || "Unknown"}
-        </span>
-        <span title={repo.defaultBranch}>
-          <GitBranch />
-          {repo.defaultBranch}
-        </span>
-      </div>
-      <small className="chunks">
-        {repo.chunkCount.toLocaleString()} chunks
-      </small>
-      <div className="actions">
-        {repo.htmlUrl && (
-          <a
-            className="tool"
-            aria-label={"Open " + repo.name + " on GitHub"}
-            title="View on GitHub"
-            href={repo.htmlUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <ArrowUpRight />
-          </a>
-        )}
-        {ready || active ? (
-          <Link
-            className={"btn " + (ready ? "primary" : "")}
-            href={href}
-            prefetch={false}
-          >
-            {ready ? (
-              <>
-                <MessageSquare />
-                Chat
-              </>
-            ) : (
-              "Progress"
-            )}
-          </Link>
-        ) : (
-          <button
-            className="btn"
-            disabled={index.isPending}
-            onClick={() =>
-              index.mutate(repo.id, { onSuccess: () => router.push(href) })
-            }
-          >
-            {failed ? <RotateCcw /> : <Layers />}
-            {index.isPending ? "Starting…" : failed ? "Retry" : "Index"}
-          </button>
-        )}
-      </div>
+      <Language name={r.language} />
+      <span className="branch" title={r.defaultBranch}>
+        <GitBranch />
+        <span className="truncate">{r.defaultBranch}</span>
+      </span>
+      <span className="chunks">
+        <Layers />
+        {r.chunkCount.toLocaleString()}
+        <span>chunks</span>
+      </span>
+      <IndexStatusBadge status={r.indexStatus} />
+      {ready || active ? (
+        <Link className="btn" prefetch={false} href={href}>
+          <MessagesSquare />
+          {ready ? "Open chat" : "Progress"}
+        </Link>
+      ) : (
+        <button className="btn" disabled={index.isPending} onClick={start}>
+          {failed ? <RotateCcw /> : <Layers />}
+          {index.isPending ? "Starting…" : failed ? "Retry" : "Index"}
+        </button>
+      )}
     </article>
   );
 });

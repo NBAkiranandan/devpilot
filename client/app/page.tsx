@@ -21,12 +21,12 @@ const stages = [
   [
     Layers3,
     "Index the codebase",
-    "DevPilot splits files into searchable chunks. Retrieval-augmented generation (RAG) brings relevant code into each answer.",
+    "DevPilot splits code into searchable sections and retrieves the ones most relevant to your question.",
   ],
   [
     MessagesSquare,
     "Follow the evidence",
-    "Explore architecture, trace a request across files, and open cited lines directly on GitHub.",
+    "Explore architecture, trace a request across files, and open cited files directly on GitHub.",
   ],
 ] as const;
 export default function Home() {
@@ -54,16 +54,17 @@ export default function Home() {
           <div className="pitch">
             <div className="tag">
               <i />
-              Repository intelligence
+              DevPilot Intelligence
             </div>
             <h1>
-              Understand your code.
+              Ask your codebase.
               <br />
-              <em>Beyond the lines.</em>
+              <em>Follow the source.</em>
             </h1>
             <p>
-              Connect your repositories, explore your architecture, and unlock
-              contextual AI intelligence across your entire codebase.
+              Trace a request, explore an unfamiliar module, or review a change.
+              DevPilot answers questions with context from your indexed GitHub
+              repository.
             </p>
             <div className="row">
               <a className="btn primary" href={getGithubLoginUrl()}>
@@ -71,14 +72,14 @@ export default function Home() {
                 Connect GitHub
               </a>
               <a className="btn" href="#preview">
-                Explore DevPilot <ArrowDown />
+                Try an example <ArrowDown />
               </a>
             </div>
           </div>
           <RepositoryMap />
         </section>
         <section id="workflow" className="wrap">
-          <div className="tag">How it works</div>
+          <div className="tag">From GitHub to an answer</div>
           <div className="stages">
             {stages.map(([Icon, title, copy], i) => (
               <article key={title}>
@@ -92,14 +93,14 @@ export default function Home() {
           </div>
         </section>
         <section className="wrap" id="preview">
-          <div className="tag">Interactive preview</div>
+          <div className="tag">Interactive example · Atlas</div>
           <h2>Ask a question. Trace the answer.</h2>
           <Preview />
         </section>
       </main>
       <footer className="wrap">
         <BrandMark />
-        <span>Intelligence for every line of code.</span>
+        <span>Repository intelligence</span>
         <Link className="quiet" href="/login">
           Sign in <ArrowUpRight />
         </Link>

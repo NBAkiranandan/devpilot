@@ -1,0 +1,192 @@
+.intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.intro h1 {
+  margin: 9px 0 20px;
+  overflow-wrap: anywhere;
+}
+.intro .row {
+  flex-wrap: wrap;
+}
+.network {
+  width: 36%;
+  max-width: 430px;
+  flex: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 23% 77%,
+    transparent
+  );
+}
+.network circle {
+  animation: pulse var(--enter) ease-in-out 2;
+}
+.health {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  padding: 26px;
+  gap: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.health h2,
+.recent h2 {
+  font-size: 18px;
+}
+.measures {
+  padding-right: 32px;
+  border-right: 1px solid var(--border);
+}
+.measures h2,
+.distribution {
+  margin-bottom: 14px;
+}
+.measures > div,
+.distribution,
+.legend,
+.recent > a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.measures > div {
+  padding-block: 7px;
+  color: var(--muted-foreground);
+}
+.measures strong {
+  font: 550 20px var(--mono);
+  color: var(--foreground);
+  margin-left: auto;
+  animation: enter var(--enter);
+}
+.distribution {
+  margin: 18px 0 0;
+  gap: 7%;
+}
+.distribution > div + div {
+  flex: 1;
+}
+.coverage-ring {
+  position: relative;
+  width: min(38%, 145px);
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.coverage-ring strong {
+  font-size: clamp(19px, 2vw, 27px);
+  letter-spacing: -0.05em;
+}
+.coverage-ring svg {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke-width: 10;
+  transform: rotate(-90deg);
+}
+.coverage-ring circle {
+  transition:
+    stroke-dasharray var(--move),
+    stroke-width var(--fast);
+}
+.coverage-ring circle:hover {
+  stroke-width: 14;
+}
+.legend {
+  justify-content: space-between;
+  font: 13px var(--mono);
+  min-height: 34px;
+}
+.legend .status {
+  background: none;
+  padding-left: 0;
+}
+.legend b {
+  margin-left: auto;
+}
+.legend small {
+  text-align: right;
+  min-width: 50px;
+}
+.recent {
+  margin-top: 32px;
+}
+.recent .section-heading {
+  margin-bottom: 12px;
+}
+.recent > a {
+  padding: 14px 4px;
+  gap: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.recent strong {
+  flex: 1;
+  font-weight: 500;
+}
+.recent .language,
+.recent .branch,
+.recent .status {
+  width: 115px;
+  font-size: 12px;
+}
+.recent .branch,
+.recent .language {
+  color: var(--muted-foreground);
+}
+.recent > a > svg,
+.new-link {
+  color: var(--primary);
+}
+.recent .picker {
+  max-width: min(100%, 350px);
+}
+.recent p {
+  padding: 20px 0;
+}
+@media (max-width: 1120px) {
+  .health {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .measures {
+    border: none;
+    border-bottom: 1px solid var(--border);
+    padding: 0 0 15px;
+  }
+}
+@media (max-width: 760px) {
+  .intro .network,
+  .recent .language,
+  .recent .branch {
+    display: none;
+  }
+  .health {
+    padding: 16px;
+  }
+  .distribution {
+    gap: 8px;
+  }
+  .recent > a {
+    gap: 8px;
+  }
+  .recent .status {
+    width: auto;
+  }
+  .legend {
+    gap: 2px;
+  }
+  .coverage-ring {
+    width: 33%;
+  }
+  .measures > div {
+    font-size: 13px;
+  }
+}

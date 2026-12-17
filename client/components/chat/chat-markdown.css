@@ -196,3 +196,22 @@
 .chat-markdown [data-streamdown="heading-2"] {
   font-size: 1.28em;
 }
+.chat-markdown [data-streamdown="code-block-header"] {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  font: 12px var(--mono);
+  color: var(--primary);
+}
+.chat-markdown [data-streamdown="code-block"] code {
+  line-height: 1.75;
+}
+.chat-markdown [data-streamdown="blockquote"] {
+  border-color: var(--bronze);
+  padding: 10px 14px;
+}
+.chat-markdown [data-streamdown="link"]:hover {
+  text-decoration-thickness: 2px;
+}
+.chat-markdown li::marker {
+  color: var(--primary);
+}

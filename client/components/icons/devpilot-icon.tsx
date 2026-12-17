@@ -2,9 +2,9 @@ import type { SVGProps } from "react";
 export function DevPilotIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg aria-hidden="true" viewBox="0 0 40 40" {...props}>
-      <path fill="currentColor" d="M5 4h17l13 13v6L22 36H5l5-7h9l9-9-9-9H10z" />
-      <path fill="currentColor" d="m4 12 8 8-8 8z" />
-      <path fill="var(--signal)" d="m18 15 5 5-5 5-5-5z" />
+      <path fill="currentColor" d="M2 4h19l17 16-17 16H2l6-8h10l9-8-9-8H8Z" />
+      <path fill="currentColor" d="M2 16h13l4 4-4 4H2l4-4Z" />
+      <circle cx="31" cy="8" r="4.5" fill="var(--signal,#C72C48)" />
     </svg>
   );
 }

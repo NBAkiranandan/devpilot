@@ -1,19 +1,27 @@
 "use client";
-import { useState } from "react";
-import Link from "next/link";
+import { useState, useDeferredValue } from "react";
 import {
   Plus,
   Search,
-  Settings,
-  GitBranch,
   RotateCcw,
-  ExternalLink,
   MessageSquare,
+  Copy,
+  Link2,
+  Layers,
 } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
+import { differenceInCalendarDays } from "date-fns";
+import { Actions, Action } from "@/components/ui/workspace-controls";
+import { toast } from "@/components/ui/toast";
 import { useStartIndexing } from "@/hooks/use-repos";
 import type { Repository, ChatSession } from "@/lib/api";
-import { CopyButton } from "./copy-button";
+async function copy(value: string) {
+  try {
+    await navigator.clipboard.writeText(value);
+    toast.add({ title: "Copied", type: "success" });
+  } catch {
+    toast.add({ title: "Clipboard unavailable", type: "error" });
+  }
+}
 export function ChatSidebar({
   repo,
   sessions,
@@ -29,88 +37,112 @@ export function ChatSidebar({
   onNew: () => void;
   disabled: boolean;
 }) {
-  const [search, setSearch] = useState("");
-  const index = useStartIndexing();
-  const matches = sessions.filter((s) =>
-    s.title.toLowerCase().includes(search.toLowerCase().trim()),
-  );
+  const [search, set] = useState(""),
+    index = useStartIndexing(),
+    query = useDeferredValue(search.trim().toLowerCase());
+  const groups: Record<string, ChatSession[]> = {
+    Today: [],
+    "Previous 7 days": [],
+    Older: [],
+  };
+  for (const session of sessions) {
+    if (!session.title.toLowerCase().includes(query)) continue;
+    const days = differenceInCalendarDays(
+      new Date(),
+      new Date(session.createdAt),
+    );
+    groups[days <= 0 ? "Today" : days <= 7 ? "Previous 7 days" : "Older"].push(
+      session,
+    );
+  }
   return (
     <>
-      <section className="context">
-        <div className="row">
-          <strong className="truncate">{repo.name}</strong>
-          {repo.htmlUrl && (
-            <a
-              className="tool"
-              aria-label="View repository on GitHub"
-              target="_blank"
-              rel="noreferrer"
-              href={repo.htmlUrl}
-            >
-              <ExternalLink />
-            </a>
-          )}
-        </div>
-        <div className="row">
-          <GitBranch />
-          <span className="truncate">{repo.defaultBranch}</span>
-          <span>·</span>
-          <span className="shrink-0">
-            {repo.chunkCount.toLocaleString()} chunks
-          </span>
-        </div>
-        {repo.indexStatus === "READY" && (
-          <button
-            className="quiet"
-            disabled={index.isPending}
-            onClick={() => index.mutate(repo.id)}
-          >
-            <RotateCcw />
-            Re-index repository
-          </button>
-        )}
-      </section>
-      <button className="btn primary" onClick={onNew} disabled={disabled}>
+      <button className="btn primary" disabled={disabled} onClick={onNew}>
         <Plus />
         New conversation
       </button>
-      <label className="search">
+      <label className="field">
         <Search />
         <input
           type="search"
           placeholder="Search conversations"
           aria-label="Search conversations"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => set(e.target.value)}
         />
       </label>
-      <nav aria-label="Conversations">
-        {matches.map((s) => (
-          <div
-            key={s.id}
-            className="session"
-            aria-current={s.id === sessionId ? "true" : undefined}
-          >
-            <button onClick={() => onSelect(s.id)}>
-              <MessageSquare />
-              <span>
-                <strong>{s.title}</strong>
-                <small>
-                  {formatDistanceToNow(new Date(s.createdAt), {
-                    addSuffix: true,
-                  })}
-                </small>
-              </span>
-            </button>
-            <CopyButton text={s.id} label="Copy session ID" />
-          </div>
-        ))}
-        {search && !matches.length && <small>No matching conversations</small>}
+      <nav aria-label="Conversation history">
+        {Object.entries(groups).map(
+          ([name, items]) =>
+            items.length > 0 && (
+              <section key={name}>
+                <h2>{name}</h2>
+                {items.map((s) => (
+                  <div
+                    className="session"
+                    key={s.id}
+                    aria-current={s.id === sessionId ? "true" : undefined}
+                  >
+                    <button
+                      disabled={disabled}
+                      onClick={() => onSelect(s.id)}
+                      title={
+                        s.title + " · " + new Date(s.createdAt).toLocaleString()
+                      }
+                    >
+                      <MessageSquare />
+                      <span className="truncate">{s.title}</span>
+                    </button>
+                    <Actions label={"Conversation actions for " + s.title}>
+                      <Action
+                        onClick={() =>
+                          copy(
+                            location.origin +
+                              "/chat/" +
+                              repo.id +
+                              "?session=" +
+                              encodeURIComponent(s.id),
+                          )
+                        }
+                      >
+                        <Link2 />
+                        Copy link
+                      </Action>
+                      <Action onClick={() => copy(s.id)}>
+                        <Copy />
+                        Copy session ID
+                      </Action>
+                    </Actions>
+                  </div>
+                ))}
+              </section>
+            ),
+        )}
+        {!Object.values(groups).some((items) => items.length > 0) && (
+          <small>
+            {query
+              ? "No matches found"
+              : "Your conversations will appear here."}
+          </small>
+        )}
       </nav>
-      <Link className="quiet" href="/dashboard/settings">
-        <Settings />
-        Settings
-      </Link>
+      <div className="context">
+        <strong className="truncate">{repo.name}</strong>
+        <small className="row">
+          <Layers />
+          {repo.chunkCount.toLocaleString()} chunks · {repo.defaultBranch}
+        </small>
+        {repo.indexStatus === "READY" && (
+          <button
+            className="quiet"
+            disabled={disabled || index.isPending}
+            onClick={() => index.mutate(repo.id)}
+          >
+            <RotateCcw />
+            Re-index repository
+          </button>
+        )}
+      </div>
     </>
   );
 }

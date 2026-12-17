@@ -12,7 +12,7 @@ export function citationHref(repo: Repository, citation: Citation) {
             : ""
         }`
       : "";
-  return `https://github.com/${repo.fullName}/blob/${repo.defaultBranch}/${citation.filePath}${line}`;
+  return `https://github.com/${repo.fullName}/blob/${repo.defaultBranch.split("/").map(encodeURIComponent).join("/")}/${citation.filePath.split("/").map(encodeURIComponent).join("/")}${line}`;
 }
 
 export function CitationChips({
@@ -23,11 +23,11 @@ export function CitationChips({
   citations: Citation[];
 }) {
   const [all, setAll] = useState(false);
-  if (!citations.length) return null;
+  if (!citations.length) return <small>No source references returned</small>;
   return (
     <section className="sources" aria-label="Sources">
       <div className="source-head">
-        Sources · {citations.length}
+        Retrieved sources · {citations.length} · Partial context
         <CopyButton
           label="Copy all links"
           text={citations.map((c) => citationHref(repo, c)).join("\n")}
